@@ -1,0 +1,162 @@
+# Lagezentrum: self-hosted wall display, a fork of World Monitor (AGPL-3.0).
+# Lives at /opt/lagezentrum/compose.yaml on Unraid 192.0.2.13.
+# Start:   docker compose up -d --build        (from that folder)
+# The page: http://192.0.2.13:8791/?wall=map|ops|regions
+
+name: lagezentrum
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+
+  app:
+    build:
+      context: ./source
+      dockerfile: lagezentrum/Dockerfile.app
+    image: local/lagezentrum-app:latest
+    container_name: lagezentrum-app
+    ports:
+      - "${LZ_PORT:-8791}:8080"
+    environment:
+      UPSTASH_REDIS_REST_URL: "http://redis-rest:80"
+      UPSTASH_REDIS_REST_TOKEN: "${REDIS_TOKEN:?REDIS_TOKEN missing in .env}"
+      WM_SESSION_SECRET: "${WM_SESSION_SECRET:?WM_SESSION_SECRET missing in .env}"
+      RELAY_SHARED_SECRET: "${RELAY_SHARED_SECRET:?RELAY_SHARED_SECRET missing in .env}"
+      LOCAL_API_PORT: "46123"
+      LOCAL_API_MODE: "docker"
+      # Nothing is ever forwarded to the World Monitor cloud.
+      LOCAL_API_CLOUD_FALLBACK: "false"
+      WORLDMONITOR_SELFHOST_RELAY: "off"
+      WS_RELAY_URL: "http://relay:3004"
+      # Shared with the relay, which reads this install's news digest and warms the risk index.
+      WORLDMONITOR_RELAY_KEY: "${WORLDMONITOR_RELAY_KEY:-}"
+      # System status strip: who may report agent states, and which hosts are probed.
+      LZ_INGEST_TOKEN: "${LZ_INGEST_TOKEN:-}"
+      LZ_SERVERS: "${LZ_SERVERS:-10:192.0.2.10:ALPHA,11:192.0.2.11:BRAVO,12:192.0.2.12:CHARLIE,13:192.0.2.13:DELTA}"
+    depends_on:
+      redis-rest:
+        condition: service_healthy
+      relay:
+        condition: service_healthy
+    healthcheck:
+      # Through nginx to the API sidecar: proves both answer.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/sidecar-health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *logging
+
+  relay:
+    build:
+      context: ./source
+      dockerfile: Dockerfile.relay
+    image: local/lagezentrum-relay:latest
+    container_name: lagezentrum-relay
+    environment:
+      RELAY_SHARED_SECRET: "${RELAY_SHARED_SECRET:?RELAY_SHARED_SECRET missing in .env}"
+      UPSTASH_REDIS_REST_URL: "http://redis-rest:80"
+      UPSTASH_REDIS_REST_TOKEN: "${REDIS_TOKEN:?REDIS_TOKEN missing in .env}"
+      UPSTASH_ALLOW_INSECURE_HTTP: "true"
+      MARKET_YAHOO_REFRESH_INTERVAL_MS: "900000"
+      # The relay's news classifier reads the digest from this install.
+      API_BASE_URL: "http://app:8080"
+      # The wall reads one news digest (edition full, English: api/wall/frame.ts). Without this line the relay
+      # asks the app for 68 digests every 17 minutes, 62 languages among them, which nobody here sees.
+      DIGEST_WARM_ONLY: "full:en"
+      WORLDMONITOR_RELAY_KEY: "${WORLDMONITOR_RELAY_KEY:-}"
+      PORT: "3004"
+    depends_on:
+      redis-rest:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3004/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    mem_limit: 1536m
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: docker.io/redis:7-alpine
+    container_name: lagezentrum-redis
+    command: >
+      redis-server
+      --requirepass "${REDIS_PASSWORD:?REDIS_PASSWORD missing in .env}"
+      --maxmemory 384mb
+      --maxmemory-policy allkeys-lru
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?REDIS_PASSWORD missing in .env}"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    mem_limit: 640m
+    restart: unless-stopped
+    logging: *logging
+
+  redis-rest:
+    build:
+      context: ./source/docker
+      dockerfile: Dockerfile.redis-rest
+    image: local/lagezentrum-redis-rest:latest
+    container_name: lagezentrum-redis-rest
+    environment:
+      SRH_TOKEN: "${REDIS_TOKEN:?REDIS_TOKEN missing in .env}"
+      SRH_CONNECTION_STRING: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD missing in .env}@redis:6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # A PING through the proxy proves both the proxy and its Redis connection.
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:80/',{method:'POST',headers:{Authorization:'Bearer '+process.env.SRH_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(['PING'])}).then(r=>r.json()).then(j=>process.exit(j.result==='PONG'?0:1)).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 8s
+      retries: 4
+      start_period: 10s
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *logging
+
+  seeder:
+    build:
+      context: ./source
+      dockerfile: lagezentrum/Dockerfile.seeder
+    image: local/lagezentrum-seeder:latest
+    container_name: lagezentrum-seeder
+    environment:
+      UPSTASH_REDIS_REST_URL: "http://redis-rest:80"
+      UPSTASH_REDIS_REST_TOKEN: "${REDIS_TOKEN:?REDIS_TOKEN missing in .env}"
+      UPSTASH_ALLOW_INSECURE_HTTP: "true"
+      NODE_OPTIONS: "--max-old-space-size=768 --dns-result-order=ipv4first"
+    volumes:
+      # Which seed scripts run and how often; edit and restart the seeder.
+      - ./seeds.txt:/app/lagezentrum/seeder/seeds.txt:ro
+    depends_on:
+      redis-rest:
+        condition: service_healthy
+    healthcheck:
+      # The loop touches this file after every pass; stale means it hangs.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/seeder.heartbeat -mmin -30 2>/dev/null)\""]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    mem_limit: 1536m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  redis-data:

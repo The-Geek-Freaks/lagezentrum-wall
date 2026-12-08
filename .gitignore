@@ -1,0 +1,6 @@
+source/
+source.new/
+/compose.yaml
+/seeds.txt
+.env
+node_modules/

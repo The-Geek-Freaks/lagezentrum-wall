@@ -1,0 +1,16 @@
+# Seed scripts the Lagezentrum seeder runs:  <name> <every-minutes> [timeout-seconds]
+# Only sources that need no API key and no account. Restart the seeder after editing:
+#   docker compose restart seeder
+#
+# Shown on the wall
+earthquakes          10
+natural-events       30
+market-quotes        15
+commodity-quotes     15
+crypto-quotes        10
+# Inputs of the country risk index
+conflict-intel       60
+cyber-threats        120
+security-advisories  120
+sanctions-pressure   720
+displacement-summary 720

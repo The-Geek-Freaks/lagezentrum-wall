@@ -1,0 +1,756 @@
+/*
+ * The fields and the arrival that every screen of the wall shares.
+ *
+ * A field (.lz-pan) has its top right and bottom left corner cut and a border one
+ * pixel wide that fades downwards; its heading (.lz-lab) is one line: a bar,
+ * spaced capitals, and a short note on the right. No tabs, no pills.
+ *
+ * Colours mean something: cyan a measured value, yellow something to mind (and
+ * the sun), red something to act on now, green "in order" on lamps and short
+ * words, violet tasks and stored data.
+ *
+ * Arrival: when a page comes up (.arrive on it for a few seconds), its parts
+ * (.lz-r) rise one after another, arcs (.lz-draw) draw themselves, bars and
+ * tubes fill. Every one of these animations only holds its first picture while
+ * it waits (backwards): one that kept its last picture would keep a layer of
+ * its own for every part. At rest nothing moves freely; what steps, steps on
+ * the grid of beat.ts.
+ */
+
+:root {
+  --cut: 12px;
+  --snow: #dff4ff;
+  --rain: #4da3ff;
+}
+
+.lz-pan {
+  position: relative;
+  box-sizing: border-box;
+  padding: 1px;
+  background: linear-gradient(180deg, rgba(47, 122, 156, 0.95), rgba(18, 50, 67, 0.95));
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+.lz-pan > .lz-in {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 9px 11px;
+  background: linear-gradient(180deg, #0b1f2b 0%, #06131b 55%, #050f16 100%);
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.5px) 0, 100% calc(var(--cut) - 0.5px), 100% 100%, calc(var(--cut) - 0.5px) 100%, 0 calc(100% - var(--cut) + 0.5px));
+}
+
+/* Something in this field wants doing now. */
+.lz-pan.hot {
+  background: linear-gradient(180deg, rgba(255, 75, 92, 0.95), rgba(120, 30, 44, 0.9));
+}
+
+.lz-lab {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--cyan);
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+
+.lz-lab::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 3px;
+  height: 11px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.lz-lab em {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-style: normal;
+  letter-spacing: 0.14em;
+}
+
+.lz-lab[data-tone='amber'] { color: var(--amber); }
+.lz-lab[data-tone='red'] { color: var(--red); }
+.lz-lab[data-tone='violet'] { color: var(--violet); }
+.lz-lab[data-tone='green'] { color: var(--green); }
+.lz-lab[data-tone='orange'] { color: var(--orange); }
+
+/* A quieter heading inside a field. */
+.lz-sublab {
+  margin-top: 6px;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.22em;
+}
+
+/* ── Rows: a list inside a field ───────────────────────────────────────── */
+
+.lz-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.lz-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+  color: var(--ink);
+  font: 500 14px/1.2 var(--f-text);
+}
+
+.lz-row:first-child {
+  border-top: 0;
+}
+
+/* The time of a row, the text, and the quiet tag at its end. */
+.lz-row > .t {
+  flex: none;
+  width: 40px;
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.lz-row > .x {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lz-row > .k {
+  flex: none;
+  color: var(--ink-3);
+  font: 400 10px/1 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+/* A label with its value at the other end of the line. */
+.lz-kv {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--f-text);
+}
+
+.lz-kv > b {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-kv > em {
+  margin-left: auto;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A small heading with the figure under it. */
+.lz-fig {
+  padding: 6px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-fig:first-child {
+  border-top: 0;
+}
+
+.lz-fig > span {
+  display: block;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-fig > b {
+  color: var(--ink);
+  font: 600 15px/1.2 var(--f-text);
+}
+
+.lz-fig[data-state='ok'] > b { color: var(--green); }
+.lz-fig[data-state='warn'] > b { color: var(--amber); }
+.lz-fig[data-state='down'] > b { color: var(--red); }
+
+/* A thin bar: how much of something is used up. */
+.lz-fuse {
+  position: relative;
+  height: 5px;
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.lz-fuse > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--f) * 100%);
+  background: var(--c, var(--violet));
+  transform-origin: 0 50%;
+}
+
+.lz-chip {
+  padding: 3px 9px 4px;
+  border: 1px solid var(--c);
+  border-left-width: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font: 600 14px/1.1 var(--f-display);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.lz-chip.sm {
+  padding: 2px 6px;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+/* ── Arrival ───────────────────────────────────────────────────────────── */
+
+.arrive .lz-r {
+  animation: lz-r 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes lz-r {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* An arc or line that draws itself: --len is its length in its own units. */
+.lz-draw {
+  stroke-dasharray: var(--len) 9999;
+}
+
+.arrive .lz-draw {
+  animation: lz-draw 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes lz-draw {
+  from { stroke-dashoffset: var(--len); }
+}
+
+.arrive .lz-fuse > i,
+.arrive .lz-growx {
+  animation: lz-growx 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 250ms);
+}
+
+@keyframes lz-growx {
+  from { transform: scaleX(0); }
+}
+
+.arrive .lz-growy {
+  animation: lz-growy 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 300ms);
+}
+
+@keyframes lz-growy {
+  from { transform: scaleY(0); }
+}
+
+/* ── At rest: steps only ───────────────────────────────────────────────── */
+
+/* A lamp or mark that asks for a look: one change a second. */
+@keyframes lz-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* The ring around the present moment: five steps in two seconds, then again. */
+@keyframes lz-ping5 {
+  from { opacity: 1; }
+  to { opacity: 0.15; }
+}
+
+/* ── The rail down the left edge: one area per page or layer ───────────── */
+
+.lz-nav {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: var(--nav-w, 58px);
+}
+
+.lz-nav > div {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 6px 5px 0;
+  overflow: hidden;
+  border-left: 3px solid var(--c);
+  border-radius: 0 9px 9px 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--c);
+  font: 600 11px/1 var(--f-display);
+  letter-spacing: 0.1em;
+  opacity: 0.62;
+}
+
+.lz-nav > div.on {
+  background: var(--c);
+  color: #071018;
+  opacity: 1;
+  box-shadow: 0 0 18px -4px var(--c);
+}
+
+/* A page that has nothing to show right now is passed over. */
+.lz-nav > div.empty {
+  opacity: 0.28;
+}
+
+.lz-nav span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Something is open on that page. */
+.lz-nav u {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--p);
+  box-shadow: 0 0 8px var(--p);
+}
+
+.lz-nav [data-open='crit'] u { --p: var(--red); display: block; }
+.lz-nav [data-open='warn'] u { --p: var(--amber); display: block; }
+/* On its own colour a yellow dot would vanish. */
+.lz-nav .on[data-open='warn'] u { --p: #071018; box-shadow: none; }
+
+/* The stay of the page that is up: the shade runs off, one step a second, with the clock. */
+.lz-nav i {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: rgba(2, 6, 11, 0.32);
+  transform-origin: 0 100%;
+}
+
+.lz-nav .on i {
+  display: block;
+}
+
+
+/* A figure above the word of an area that counts something (the layers of the map). */
+.lz-nav > div {
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.lz-nav b {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  font: 600 17px/1.1 var(--f-display);
+  letter-spacing: 0.04em;
+}
+
+.lz-nav b:empty {
+  display: none;
+}
+
+.lz-nav .on b {
+  color: #071018;
+}
+
+/*
+ * ── The first and second screen: the same head and fields at their own size ──
+ *
+ * They hang further away and keep their stage of 960 by 540, so nothing gets
+ * smaller here. The title bar and the panels take the look of the third
+ * screen: the cut tab, the title that glows, fields with cut corners and a
+ * one-line heading instead of a coloured strip.
+ */
+
+[data-view='map'],
+[data-view='ops'] {
+  --ink: #e6f6fc;
+  --ink-2: #a9cbd9;
+  --ink-3: #7fa9bb;
+  --ink-4: #3d6276;
+  --nav-w: 46px;
+}
+
+[data-view='map'] .lz-bar,
+[data-view='ops'] .lz-bar {
+  background: linear-gradient(180deg, rgba(10, 30, 42, 0.9), rgba(3, 10, 16, 0.6));
+  box-shadow: none;
+}
+
+[data-view='map'] .lz-bar-id,
+[data-view='ops'] .lz-bar-id {
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  color: #0b0f14;
+  font: 600 15px/1 var(--f-display);
+  letter-spacing: 0.06em;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 78% 100%, 0 100%);
+}
+
+[data-view='map'] .lz-bar-id b,
+[data-view='ops'] .lz-bar-id b {
+  font-weight: 600;
+}
+
+[data-view='map'] .lz-bar-title,
+[data-view='ops'] .lz-bar-title {
+  color: #fff;
+  font: 600 25px/1 var(--f-display);
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 16px rgba(98, 217, 255, 0.35);
+}
+
+/* A line height of one would cut the dots off capital umlauts. */
+[data-view='map'] .lz-bar-sub,
+[data-view='ops'] .lz-bar-sub {
+  margin-top: 3px;
+  color: var(--ink-3);
+  font: 400 12px/1.4 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+[data-view='map'] .lz-bar-pips i,
+[data-view='ops'] .lz-bar-pips i {
+  width: 12px;
+  border-radius: 0;
+}
+
+[data-view='map'] .lz-cond,
+[data-view='ops'] .lz-cond {
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+}
+
+[data-view='map'] .lz-cond-text,
+[data-view='ops'] .lz-cond-text {
+  font-weight: 600;
+}
+
+[data-view='map'] .lz-time,
+[data-view='ops'] .lz-time {
+  color: #fff;
+  font: 600 24px/1 var(--f-display);
+  letter-spacing: 0.04em;
+}
+
+[data-view='map'] .lz-secs,
+[data-view='ops'] .lz-secs {
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
+[data-view='map'] .lz-clock-lines,
+[data-view='ops'] .lz-clock-lines {
+  gap: 2px;
+  font: 400 11px/1.25 var(--f-display);
+  letter-spacing: 0.12em;
+}
+
+[data-view='map'] .lz-zone,
+[data-view='ops'] .lz-zone {
+  font-size: 10px;
+}
+
+/* The rail of pages or layers says what the coloured stripe, the corner marks and the running line said. */
+[data-view='map'] .lz-rail,
+[data-view='ops'] .lz-rail,
+[data-view='map'] .lz-hud,
+[data-view='ops'] .lz-hud,
+[data-view='ops'] .lz-bar-progress {
+  display: none;
+}
+
+[data-view='map'] .lz-nav,
+[data-view='ops'] .lz-nav {
+  top: 5px;
+  bottom: 5px;
+  z-index: 12;
+  gap: 3px;
+}
+
+/* On the map the rail begins under the scale of longitudes, and the log stands beside it. */
+[data-view='map'] .lz-nav {
+  top: 22px;
+}
+
+[data-view='map'] .lz-log {
+  left: 54px;
+}
+
+[data-view='map'] .lz-nav > div,
+[data-view='ops'] .lz-nav > div {
+  padding: 0 5px 4px 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+/* Over the map the areas need a ground of their own. */
+[data-view='map'] .lz-nav > div {
+  background: rgba(3, 11, 17, 0.86);
+  opacity: 1;
+}
+
+.lz-ops {
+  padding-left: 54px;
+}
+
+/* ── Panels as fields ──────────────────────────────────────────────────── */
+
+[data-view='map'] .lz-panel,
+[data-view='ops'] .lz-panel {
+  padding: 1px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(47, 122, 156, 0.95), rgba(18, 50, 67, 0.95));
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+/* The dark ground inside the one-pixel border; it takes the place of the band of light that used to cross a panel. */
+[data-view='map'] .lz-panel::before,
+[data-view='ops'] .lz-panel::before {
+  inset: 1px;
+  z-index: 0;
+  background: linear-gradient(180deg, #0b1f2b 0%, #06131b 55%, #050f16 100%);
+  transform: none;
+  animation: none !important;
+  clip-path: polygon(0 0, calc(100% - var(--cut) + 0.5px) 0, 100% calc(var(--cut) - 0.5px), 100% 100%, calc(var(--cut) - 0.5px) 100%, 0 calc(100% - var(--cut) + 0.5px));
+}
+
+[data-view='map'] .lz-panel::after,
+[data-view='ops'] .lz-panel::after {
+  display: none;
+}
+
+[data-view='map'] .lz-panel > *,
+[data-view='ops'] .lz-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-view='map'] .lz-panel-head,
+[data-view='ops'] .lz-panel-head {
+  flex: 0 0 25px;
+  padding: 3px 11px 0;
+  border-bottom: 0;
+  background: none;
+}
+
+[data-view='map'] .lz-panel-head b,
+[data-view='ops'] .lz-panel-head b {
+  align-self: center;
+  width: 3px;
+  height: 11px;
+  border-radius: 0;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+[data-view='map'] .lz-panel-title,
+[data-view='ops'] .lz-panel-title {
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.24em;
+}
+
+[data-view='map'] .lz-panel-meta,
+[data-view='ops'] .lz-panel-meta {
+  font: 400 11px/1 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+/* The strip under the pages of the second screen, and the log and the legend on the map. */
+[data-view='ops'] .lz-strip,
+[data-view='map'] .lz-log,
+[data-view='map'] .lz-legend {
+  border-color: rgba(47, 122, 156, 0.95);
+  border-radius: 0;
+  background: linear-gradient(180deg, #0b1f2b 0%, #06131b 55%, #050f16 100%);
+}
+
+[data-view='ops'] .lz-strip-tag {
+  padding: 0 8px 0 11px;
+  border-radius: 0;
+  background: none;
+  color: var(--cyan);
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.24em;
+}
+
+[data-view='ops'] .lz-strip-tag::before {
+  content: '';
+  width: 3px;
+  height: 11px;
+  margin-right: 8px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+[data-view='map'] .lz-log-head {
+  padding-left: 10px;
+  border-bottom: 0;
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.22em;
+}
+
+[data-view='map'] .lz-log-head b {
+  align-self: center;
+  width: 3px;
+  height: 11px;
+  border-radius: 0;
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+[data-view='map'] .lz-callout {
+  border-radius: 0;
+}
+
+/* ── Second screen, defence: the day around a dial ─────────────────────── */
+
+.lz-def-dial {
+  position: relative;
+  flex: none;
+  width: 184px;
+  height: 184px;
+  margin: 0 auto;
+}
+
+[data-view='ops'] .lz-def-wall .lz-panel-body {
+  padding-top: 6px;
+}
+
+.lz-def-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lz-def-dial .lz-def-hero {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.lz-def-dial .lz-def-hero b {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.lz-def-dial .lz-def-hero span {
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+.lz-def-ringnote {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+/* The count and what it counts stand under each other: side by side the second ran out of the narrower field. */
+[data-view='ops'] .lz-th-dns-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/*
+ * What changes every second (the clock, the shade on the rail, the flash of a red entry) lives on layers
+ * of its own. The television draws its picture in wide strips, and a change anywhere in a strip made it
+ * draw everything in that strip again: with all motion off a page still cost between 19 and 32 % of a
+ * processor core, depending on how much stood beside the clock and the rail; with these layers 9 to 13 %.
+ *
+ * Only these. Measured on the iFFALCON on 8 December 2026, more layers were worse again: with the rail's
+ * shade, the scope's beam, the ring and the streak of the day page and the scan lines each on a layer of
+ * their own, the server page went from 9 back to 22 % and the day page from 13 to 25 %.
+ */
+[data-layers='1'] :is(.lz-bar, .lz-nav, .lz-side) {
+  will-change: transform;
+}
+
+[data-layers='1'] .lz-item[data-level='crit'][data-fresh='1']::after {
+  will-change: opacity;
+}
+
+/*
+ * The ticker's ends fade under two small covers instead of a mask over its window: a mask makes the television
+ * draw the running line into a surface of its own and blend that for every step (measured on the TCL with the
+ * map of dots: 49 per cent of one core with the mask).
+ */
+.lz-ticker-window {
+  position: relative;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.lz-ticker-window::before,
+.lz-ticker-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lz-ticker-window::before {
+  left: 0;
+  width: 40px;
+  background: linear-gradient(90deg, #040b11, rgba(4, 11, 17, 0));
+}
+
+.lz-ticker-window::after {
+  right: 0;
+  width: 56px;
+  background: linear-gradient(270deg, #040b11, rgba(4, 11, 17, 0));
+}
+
+/* The name of an area that is not up stays readable: it is dimmed by its ground, not by its letters. */
+.lz-nav > div:not(.on):not(.empty) {
+  opacity: 0.9;
+}
+
+/*
+ * A field of few lines: they share out the field's height instead of leaving its lower part empty
+ * (the wall's rule: no field with more than about 15 per cent of nothing at its lower edge).
+ */
+.lz-pan.fill > .lz-in {
+  display: flex;
+  flex-direction: column;
+}
+
+.lz-pan.fill .lz-pan-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}

@@ -1,0 +1,2698 @@
+/*
+ * The third screen: house and homelab. It hangs closer to the desk than the
+ * other two, so its stage is 1152 by 648 CSS pixels instead of 960 by 540 and
+ * everything on it is a sixth smaller. Content is never below 12px, labels in
+ * capitals never below 10px, and the smallest text colour is --ink-3; --ink-4
+ * is for ticks and grids only.
+ *
+ * The frame: on the left one area per page (the one that is up is filled, and
+ * its shade runs off second by second with its stay), on the right what needs
+ * doing and the agents, always. The pages take turns in between, on 802 by 588.
+ */
+
+#stage[data-view='home'] {
+  --ink: #e6f6fc;
+  --ink-2: #a9cbd9;
+  --ink-3: #7fa9bb;
+  --ink-4: #3d6276;
+  --line: #123243;
+  background:
+    radial-gradient(900px 520px at 38% 34%, rgba(18, 74, 98, 0.42) 0%, rgba(4, 16, 24, 0) 70%),
+    linear-gradient(180deg, #030b12 0%, #02060b 100%);
+  color: var(--ink);
+  font: 500 14px/1.25 var(--f-text);
+}
+
+/* Dot grid and scan lines: still pictures, they cost nothing once drawn. */
+#stage[data-view='home']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(98, 217, 255, 0.11) 0.7px, transparent 1.1px) 0 0 / 24px 24px;
+  pointer-events: none;
+}
+
+#stage[data-view='home']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+/* ── Title bar ─────────────────────────────────────────────────────────── */
+
+[data-view='home'] .lz-bar {
+  gap: 12px;
+  height: 44px;
+  padding-right: 14px;
+  background: linear-gradient(180deg, rgba(10, 30, 42, 0.9), rgba(3, 10, 16, 0.6));
+  box-shadow: none;
+}
+
+[data-view='home'] .lz-bar::after {
+  content: '';
+  position: absolute;
+  left: 58px;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 12px);
+  opacity: 0.8;
+}
+
+[data-view='home'] .lz-bar-id {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 58px;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  color: #0b0f14;
+  font: 600 17px/1 var(--f-display);
+  letter-spacing: 0.06em;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 78% 100%, 0 100%);
+}
+
+[data-view='home'] .lz-bar-id b {
+  font-weight: 600;
+}
+
+[data-view='home'] .lz-bar-title {
+  color: #fff;
+  font: 600 30px/1 var(--f-display);
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 18px rgba(98, 217, 255, 0.35);
+}
+
+[data-view='home'] .lz-bar-sub {
+  margin-top: 4px;
+  color: var(--ink-3);
+  font: 400 13px/1.4 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+[data-view='home'] .lz-bar-pips {
+  gap: 5px;
+}
+
+[data-view='home'] .lz-bar-pips i {
+  width: 14px;
+  border-radius: 0;
+}
+
+[data-view='home'] .lz-cond {
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 0;
+  background: none;
+  font: 400 13px/1 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+[data-view='home'] .lz-cond-label {
+  font-size: 13px;
+}
+
+[data-view='home'] .lz-cond-segs {
+  gap: 5px;
+}
+
+[data-view='home'] .lz-cond-segs i {
+  width: 9px;
+  height: 13px;
+  transform: skewX(-18deg);
+  box-shadow: none;
+}
+
+[data-view='home'] .lz-cond-text {
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+[data-view='home'] .lz-cond-score {
+  color: var(--ink);
+  font: 400 13px/1 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+[data-view='home'] .lz-clock {
+  gap: 12px;
+}
+
+[data-view='home'] .lz-time {
+  color: #fff;
+  font: 600 27px/1 var(--f-display);
+  letter-spacing: 0.04em;
+}
+
+[data-view='home'] .lz-secs {
+  color: var(--ink-3);
+  font-size: 17px;
+}
+
+[data-view='home'] .lz-clock-lines {
+  gap: 2px;
+  color: var(--ink-2);
+  font: 400 12px/1.25 var(--f-display);
+  letter-spacing: 0.12em;
+}
+
+[data-view='home'] .lz-zone {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+/* The frame says what the title bar's note and line said on the other screens. */
+[data-view='home'] .lz-bar-progress,
+[data-view='home'] .lz-rail,
+[data-view='home'] .lz-hud {
+  display: none;
+}
+
+[data-view='home'] .lz-body,
+[data-view='home'] .lz-wait {
+  inset: 44px 0 0 0;
+}
+
+/* ── Middle: the pages ─────────────────────────────────────────────────── */
+
+.lz-desk .lz-deck-host {
+  position: absolute;
+  left: 70px;
+  top: 8px;
+  width: 802px;
+  height: 588px;
+  overflow: visible;
+}
+
+/* A page is simply there or not; its parts do the arriving (panels.css). */
+.lz-desk .lz-page {
+  display: none;
+  visibility: visible;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+.lz-desk .lz-page.current {
+  display: block;
+}
+
+.lz-desk .lz-deck-streak {
+  display: none;
+}
+
+.lz-none {
+  padding: 8px 0;
+  color: var(--ink-3);
+  font: 400 12px/1.3 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+/* ── Right: whose move it is, and the agents ───────────────────────────── */
+
+.lz-side {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 262px;
+}
+
+.lz-need {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.lz-need > .lz-in,
+.lz-need .lz-pan-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lz-need .lz-pan-body {
+  flex: 1 1 0;
+}
+
+/* How many entries are the owner's: red while there are any, green at none. */
+.lz-need > .lz-in > .lz-lab em {
+  min-width: 22px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+  background: var(--badge, transparent);
+  color: #071018;
+  font: 600 13px/1 var(--f-display);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.lz-need[data-state='open'] > .lz-in > .lz-lab em { --badge: var(--red); color: #fff; }
+.lz-need[data-state='free'] > .lz-in > .lz-lab em { --badge: var(--green); }
+
+.lz-items {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 7px;
+  overflow: hidden;
+}
+
+/* The second and third kind begin under a line. */
+.lz-items > .lz-grp {
+  flex: none;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(31, 86, 112, 0.6);
+}
+
+.lz-item {
+  position: relative;
+  flex: none;
+  padding: 4px 6px 5px 12px;
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.lz-item::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--s);
+  box-shadow: 0 0 10px var(--s);
+}
+
+.lz-item[data-level='crit'] { --s: var(--red); }
+.lz-item[data-level='warn'] { --s: var(--amber); }
+.lz-item[data-level='info'] { --s: var(--cyan); }
+.lz-item[data-level='ok'] { --s: var(--green); }
+
+/* The title is one line; its length is the rule of whoever writes it (24 characters). */
+.lz-item b {
+  display: block;
+  color: #fff;
+  font: 600 14px/1.15 var(--f-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lz-item[data-level='crit'] b {
+  color: #ffd9dd;
+}
+
+.lz-item[data-level='ok'] b {
+  color: var(--green);
+}
+
+.lz-item > span {
+  display: block;
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--f-text);
+}
+
+/* Who says so or since when: after the sentence, on its line where there is room. */
+.lz-item em {
+  margin-left: 7px;
+  color: var(--ink-3);
+  font: 400 10px/1 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/*
+ * What wants doing now and is new flashes its bar once a second; nothing else on the list moves. An entry that has
+ * stood for a while keeps its red bar and stands still: a flash that runs for days asks for nothing any more, and
+ * every step of it makes the television put the whole picture together again.
+ */
+.lz-item[data-level='crit'][data-fresh='1']::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #fff;
+  opacity: 0;
+  animation: lz-need-flash 2s steps(1) infinite;
+}
+
+@keyframes lz-need-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.75; }
+}
+
+.lz-items-more {
+  flex: none;
+  color: var(--ink-3);
+  font: 400 10px/1.4 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+/* Nothing is the owner's: say so, in green. */
+.lz-free {
+  flex: none;
+  padding: 4px 0 1px;
+  color: var(--green);
+  font: 600 15px/1.2 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-free[data-state='unknown'] {
+  color: var(--ink-3);
+}
+
+.lz-free-note {
+  flex: none;
+  color: var(--ink-2);
+  font: 500 13px/1.25 var(--f-text);
+}
+
+.lz-herd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 10px;
+  margin-top: 8px;
+}
+
+.lz-herd-grid > div {
+  --d: var(--green);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font: 400 12px/1.3 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-herd-grid > div::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--d);
+  box-shadow: 0 0 7px var(--d);
+}
+
+.lz-herd-grid > div[data-state='busy'] { --d: var(--cyan); }
+.lz-herd-grid > div[data-state='warn'] { --d: var(--amber); }
+.lz-herd-grid > div[data-state='down'] { --d: var(--red); }
+.lz-herd-grid > div[data-state='idle'],
+.lz-herd-grid > div[data-state='unknown'] { --d: var(--ink-4); color: var(--ink-3); }
+
+.lz-herd-grid b {
+  font-weight: 400;
+}
+
+.lz-herd-grid span {
+  margin-left: auto;
+  color: var(--ink-3);
+  font: 500 12px/1.3 var(--f-text);
+  letter-spacing: 0;
+}
+
+.lz-stamp {
+  margin-top: 7px;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-stamp[data-state='warn'] {
+  color: var(--amber);
+}
+
+/* ── Page TAG ──────────────────────────────────────────────────────────── */
+
+.lz-tag-dial {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 802px;
+  height: 286px;
+}
+
+.lz-tag-dial > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lz-tag-dial text {
+  font-family: var(--f-display);
+  letter-spacing: 0.08em;
+}
+
+.lz-tag-hour { font-size: 11px; fill: var(--ink-3); }
+.lz-tag-sun { font-size: 11px; fill: var(--amber); }
+
+/* What is written along the arc keeps a dark edge, so that the line of an appointment at that hour passes behind it. */
+.lz-tag-hour,
+.lz-tag-sun,
+.lz-tag-dial text.lz-tag-temp {
+  paint-order: stroke;
+  stroke: #04101a;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.lz-tag-dial text.lz-tag-temp {
+  fill: var(--ink);
+  font: 500 12px var(--f-text);
+  letter-spacing: 0;
+}
+
+.lz-tag-pin text {
+  fill: #071018;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.lz-tag-ping {
+  position: absolute;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1.2px solid var(--cyan);
+  border-radius: 50%;
+  animation: lz-ping5 2s steps(5) infinite;
+}
+
+/* A streak of light crosses the arc every twelve seconds, five steps a second, and rests in between. */
+.lz-tag-sweep {
+  position: absolute;
+  left: -110px;
+  top: 0;
+  width: 110px;
+  height: 280px;
+  background: linear-gradient(90deg, transparent, rgba(98, 217, 255, 0.11) 60%, rgba(230, 246, 252, 0.2) 98%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: lz-tag-sweep 12s steps(60) infinite 2s;
+}
+
+@keyframes lz-tag-sweep {
+  0% { transform: translateX(0); opacity: 1; }
+  22% { transform: translateX(920px); opacity: 1; }
+  22.01%, 100% { transform: translateX(920px); opacity: 0; }
+}
+
+.lz-tag-where,
+.lz-tag-moon {
+  position: absolute;
+  top: 2px;
+  color: var(--ink-3);
+  font: 400 10px/1.5 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-tag-where { left: 2px; }
+.lz-tag-moon { right: 2px; text-align: right; }
+
+.lz-tag-where b,
+.lz-tag-moon b {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.lz-tag-where b { color: var(--cyan); letter-spacing: 0.26em; }
+.lz-tag-moon b { color: var(--ink-2); }
+
+.lz-tag-where span,
+.lz-tag-moon span {
+  display: block;
+}
+
+/* The weather of the moment, in the middle of the arc and clear of the hours of rain at its ends. */
+.lz-tag-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 138px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.lz-tag-sign {
+  width: 72px;
+  height: 72px;
+  margin-top: 6px;
+}
+
+.lz-tag-sign svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lz-tag-big {
+  color: #fff;
+  font: 700 96px/0.9 var(--f-display);
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 34px rgba(98, 217, 255, 0.45);
+}
+
+.lz-tag-big sup {
+  margin-left: 2px;
+  font-size: 50px;
+  line-height: 1;
+  vertical-align: top;
+}
+
+.lz-tag-state {
+  margin-top: 8px;
+  color: var(--cyan);
+  font: 400 15px/1.1 var(--f-display);
+  letter-spacing: 0.34em;
+  white-space: nowrap;
+}
+
+.lz-tag-facts {
+  display: grid;
+  grid-template-columns: auto;
+  align-content: center;
+  gap: 1px 0;
+}
+
+.lz-tag-facts span {
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-tag-facts b {
+  margin-bottom: 5px;
+  color: var(--ink);
+  font: 600 16px/1.1 var(--f-text);
+  white-space: nowrap;
+}
+
+.lz-tag-legend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 254px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ink-2);
+  font: 400 11px/1.2 var(--f-display);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.lz-tag-legend i {
+  display: inline-block;
+  width: 16px;
+  height: 5px;
+  margin-right: 6px;
+  background: var(--c);
+  vertical-align: 2px;
+}
+
+.lz-tag-legend i.dash {
+  background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 8px);
+}
+
+.lz-tag-cols {
+  position: absolute;
+  left: 0;
+  top: 296px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  width: 802px;
+  height: 196px;
+}
+
+.lz-tag-cols .lz-pan {
+  min-width: 0;
+}
+
+/* The number of an appointment, as on the arc. */
+.lz-tag .lz-row > .n {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  background: var(--amber);
+  color: #071018;
+  font: 600 10px/1 var(--f-text);
+  transform: rotate(45deg);
+}
+
+.lz-tag .lz-row > .n b {
+  transform: rotate(-45deg);
+}
+
+.lz-tag .lz-row > .box {
+  flex: none;
+  align-self: center;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--violet);
+}
+
+.lz-tag .lz-rows.tight {
+  margin-top: 2px;
+}
+
+.lz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.lz-chips.sm {
+  gap: 4px;
+  margin: 0 0 0 auto;
+}
+
+.lz-chip.when {
+  --c: var(--ink-3);
+}
+
+.lz-chip.when[data-near='yes'] {
+  --c: var(--green);
+  color: var(--green);
+}
+
+.lz-chip[data-bin='paper'] { --c: #4da3ff; }
+.lz-chip[data-bin='bio'] { --c: #c08a45; }
+.lz-chip[data-bin='rest'] { --c: #9aa7b0; }
+.lz-chip[data-bin='yellow'] { --c: #ffe04a; }
+
+.lz-dueby {
+  margin-top: 7px;
+  padding: 4px 8px 5px;
+  border-left: 4px solid var(--amber);
+  background: rgba(255, 182, 72, 0.08);
+  color: var(--ink);
+  font: 500 13px/1.2 var(--f-text);
+}
+
+.lz-dueby b {
+  display: block;
+  color: var(--amber);
+  font: 600 11px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-dueby[data-near='now'] {
+  border-left-color: var(--red);
+  background: rgba(255, 75, 92, 0.1);
+}
+
+.lz-dueby[data-near='now'] b {
+  color: var(--red);
+}
+
+.lz-kv.violet > em {
+  color: var(--violet);
+}
+
+.lz-tag-foot {
+  position: absolute;
+  left: 0;
+  top: 502px;
+  display: grid;
+  grid-template-columns: 548px 1fr;
+  gap: 10px;
+  width: 802px;
+  height: 86px;
+}
+
+.lz-tag-foot[data-body='no'] {
+  grid-template-columns: 1fr;
+}
+
+.lz-tag-foot .lz-in {
+  padding: 6px 10px;
+}
+
+.lz-tag-foot .lz-pan-body {
+  height: 100%;
+}
+
+.lz-tag-days {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 100%;
+}
+
+.lz-tag-day {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  grid-template-rows: auto auto auto;
+  align-content: space-evenly;
+  column-gap: 7px;
+  padding: 0 8px;
+  border-left: 1px solid rgba(31, 86, 112, 0.5);
+}
+
+.lz-tag-day:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.lz-tag-day svg {
+  grid-row: 1 / 4;
+  align-self: center;
+  width: 38px;
+  height: 38px;
+}
+
+.lz-tag-day b {
+  color: var(--cyan);
+  font: 600 16px/1.2 var(--f-display);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.lz-tag-day b span {
+  margin-left: 5px;
+  color: var(--ink);
+  font: 600 16px/1.2 var(--f-text);
+  letter-spacing: 0;
+}
+
+.lz-tag-day em {
+  color: var(--ink-2);
+  font: 500 13px/1.25 var(--f-text);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* The span of a day's temperatures on the scale all four share; the mark is zero degrees. */
+.lz-tag-range {
+  position: relative;
+  height: 5px;
+  margin: 5px 0 4px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.lz-tag-range i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--a) * 100%);
+  right: calc(100% - var(--b) * 100%);
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+}
+
+.lz-tag-range u {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: calc(var(--z) * 100%);
+  width: 1px;
+  background: var(--ink-2);
+}
+
+.lz-tag-body {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  height: 100%;
+}
+
+.lz-tag-body svg {
+  width: 70px;
+  height: 62px;
+}
+
+.lz-tag-body .lz-lab {
+  font-size: 11px;
+}
+
+.lz-tag-body .lz-kv {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.lz-tag-body .lz-kv > b {
+  font-size: 12px;
+}
+
+.lz-tag-batt {
+  fill: #fff;
+  font: 600 20px var(--f-display);
+}
+
+.lz-tag-battlab {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+/* ── Page SERVER ───────────────────────────────────────────────────────── */
+
+.lz-srv-rack {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--units, 5), 1fr);
+  gap: 8px;
+  width: 802px;
+  height: 338px;
+}
+
+.lz-unit {
+  min-width: 0;
+}
+
+.lz-unit > .lz-in {
+  padding: 8px 9px 9px;
+}
+
+.lz-unit .lz-pan-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.lz-unit h2 {
+  --d: var(--green);
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  color: #fff;
+  font: 600 19px/1 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-unit h2::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--d);
+  box-shadow: 0 0 9px var(--d);
+}
+
+.lz-unit h2[data-state='warn'] { --d: var(--amber); }
+.lz-unit h2[data-state='down'] { --d: var(--red); }
+.lz-unit h2[data-state='unknown'] { --d: var(--ink-4); }
+
+.lz-unit h2[data-state='warn']::before,
+.lz-unit h2[data-state='down']::before {
+  animation: lz-flash 2s steps(1) infinite;
+}
+
+.lz-unit h2 span {
+  margin-left: auto;
+  color: var(--cyan);
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-unit-up {
+  margin-top: 3px;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-unit-up[data-state='down'] {
+  color: var(--red);
+}
+
+.lz-unit-arcs {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.lz-miniarc {
+  width: 60px;
+  height: 44px;
+}
+
+.lz-miniarc-n {
+  fill: #fff;
+  font: 600 15px var(--f-display);
+}
+
+.lz-miniarc-l {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.12em;
+}
+
+.lz-leds {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  margin-top: 9px;
+}
+
+.lz-leds i {
+  height: 6px;
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(69, 229, 148, 0.7);
+}
+
+.lz-leds i.off {
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+  animation: lz-flash 2s steps(1) infinite;
+}
+
+.lz-leds i.none {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+}
+
+.lz-unit-line {
+  display: flex;
+  align-items: baseline;
+  padding: 3px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.4);
+}
+
+.lz-leds + .lz-unit-line,
+.lz-unit-arcs + .lz-unit-line {
+  margin-top: 5px;
+  border-top: 0;
+}
+
+.lz-unit-up + .lz-unit-line {
+  margin-top: 8px;
+}
+
+.lz-unit-line span {
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.lz-unit-line b {
+  margin-left: auto;
+  color: var(--ink);
+  font: 600 13px/1.3 var(--f-text);
+  white-space: nowrap;
+}
+
+.lz-unit-line b[data-state='warn'] { color: var(--amber); }
+.lz-unit-line b[data-state='down'] { color: var(--red); }
+
+/* The tubes take what the unit has left: a server with little to say about itself has tall ones. */
+.lz-bays {
+  flex: 1 1 0;
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 0;
+  padding-top: 10px;
+}
+
+.lz-bay {
+  flex: 0 0 40px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: center;
+}
+
+.lz-tube {
+  --c: var(--cyan);
+  position: relative;
+  flex: 1 1 0;
+  min-height: 60px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lz-tube[data-state='warn'] { --c: var(--amber); }
+.lz-tube[data-state='down'] { --c: var(--red); }
+
+.lz-tube::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(0deg, rgba(2, 6, 11, 0.9) 0 1px, transparent 1px 8px);
+}
+
+.lz-tube i {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: calc(var(--f) * 100%);
+  /* Fades towards the top without needing colour mixing, which older WebViews lack. */
+  background: linear-gradient(0deg, var(--c), transparent 220%);
+  transform-origin: 50% 100%;
+}
+
+.lz-tube b {
+  position: absolute;
+  inset: 4px 0 auto 0;
+  z-index: 2;
+  color: #fff;
+  font: 600 15px/1 var(--f-display);
+  text-shadow: 0 0 6px #000;
+}
+
+.lz-bay span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.lz-bay em {
+  display: block;
+  color: var(--ink);
+  font: 600 12px/1.2 var(--f-text);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* Every tube keeps the room for the line that says where it is heading, so they end level. */
+.lz-bay::after {
+  content: '';
+  display: block;
+  height: 12px;
+}
+
+.lz-bay:has(u)::after {
+  display: none;
+}
+
+.lz-bay u {
+  display: block;
+  color: var(--amber);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lz-bay u[data-state='down'] {
+  color: var(--red);
+}
+
+.lz-srv-low {
+  position: absolute;
+  left: 0;
+  top: 348px;
+  display: grid;
+  grid-template-columns: 384px 1fr 178px;
+  gap: 8px;
+  width: 802px;
+  height: 240px;
+}
+
+.lz-srv-low .lz-pan {
+  min-width: 0;
+}
+
+.lz-srv-low .lz-pan-body {
+  margin-top: 6px;
+}
+
+.lz-bkp {
+  display: grid;
+  grid-template-columns: 118px 1fr 64px;
+  align-items: center;
+  column-gap: 9px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-bkp:first-child {
+  border-top: 0;
+}
+
+.lz-bkp b {
+  color: var(--ink);
+  font: 600 14px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-bkp em {
+  color: var(--ink);
+  font: 600 14px/1.15 var(--f-text);
+  font-style: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lz-bkp em span {
+  display: block;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-bkp[data-state='warn'] em {
+  color: var(--amber);
+}
+
+.lz-lane {
+  position: relative;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.lz-lane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(2, 6, 11, 0.9) 0 1px, transparent 1px 10%);
+}
+
+.lz-lane i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--f) * 100%);
+  background: linear-gradient(90deg, rgba(69, 229, 148, 0.35), var(--green));
+  transform-origin: 0 50%;
+}
+
+.lz-bkp[data-state='warn'] .lz-lane i {
+  background: linear-gradient(90deg, rgba(255, 182, 72, 0.35), var(--amber));
+}
+
+/* Where the age its check tolerates ends. */
+.lz-lane u {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  bottom: -3px;
+  width: 2px;
+  background: var(--red);
+}
+
+.lz-dset {
+  display: grid;
+  grid-template-columns: 34px 1fr 56px;
+  align-items: baseline;
+  column-gap: 7px;
+  padding: 4px 0;
+}
+
+.lz-dset span {
+  color: var(--violet);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-dset b {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.lz-dset em {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-text);
+  font-style: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lz-dset .lz-fuse {
+  grid-column: 1 / 4;
+  margin-top: 2px;
+}
+
+/* ── Page KI UND AGENTEN ───────────────────────────────────────────────── */
+
+.lz-ki-top {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: 384px 1fr;
+  gap: 8px;
+  width: 802px;
+  height: 338px;
+}
+
+.lz-ki-limit > .lz-in,
+.lz-ki-herd > .lz-in {
+  position: relative;
+}
+
+.lz-ki-dial {
+  position: absolute;
+  left: 4px;
+  top: 34px;
+  width: 236px;
+  height: 228px;
+}
+
+.lz-ki-dial svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lz-ki-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62px;
+  text-align: center;
+}
+
+.lz-ki-num b {
+  color: #fff;
+  font: 700 86px/0.95 var(--f-display);
+  text-shadow: 0 0 30px rgba(255, 182, 72, 0.5);
+}
+
+.lz-ki-num i {
+  margin-left: 3px;
+  color: var(--amber);
+  font: 600 30px/1 var(--f-display);
+}
+
+.lz-ki-num span {
+  display: block;
+  margin-top: 2px;
+  color: var(--amber);
+  font: 400 13px/1.2 var(--f-display);
+  letter-spacing: 0.34em;
+}
+
+.lz-ki-five {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 204px;
+  color: var(--ink-3);
+  font: 400 11px/1.2 var(--f-display);
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.lz-ki-five b {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.lz-ki-side {
+  position: absolute;
+  right: 12px;
+  top: 40px;
+  width: 126px;
+}
+
+.lz-ki-reset {
+  margin-bottom: 4px;
+  padding: 6px 8px 7px;
+  border-left: 3px solid var(--amber);
+  background: rgba(255, 182, 72, 0.08);
+}
+
+.lz-ki-reset span {
+  display: block;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.22em;
+}
+
+.lz-ki-reset b {
+  display: block;
+  color: #fff;
+  font: 600 16px/1.2 var(--f-display);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.lz-ki-reset em {
+  display: block;
+  color: var(--amber);
+  font: 600 13px/1.2 var(--f-text);
+  font-style: normal;
+}
+
+/* The chain of model stages: the one in use is filled, one that cannot be used right now is struck out. */
+.lz-ki-chain {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  font: 400 10px/1 var(--f-display);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+
+.lz-ki-chain b {
+  padding: 3px 6px 4px;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font: 600 12px/1 var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-ki-chain b[data-state='on'] {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #071018;
+  box-shadow: 0 0 14px -3px var(--amber);
+}
+
+.lz-ki-chain b[data-state='out'] {
+  border-style: dashed;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.lz-ki-chain i {
+  color: var(--ink-4);
+  font-style: normal;
+}
+
+.lz-ki-net {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 410px;
+  height: 310px;
+}
+
+.lz-ki-hub {
+  fill: #fff;
+  font: 600 15px var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-ki-hub-n {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-ki-agent {
+  --d: var(--green);
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 6px;
+  box-sizing: border-box;
+  width: 124px;
+  height: 54px;
+  margin-top: 20px;
+  padding: 5px 8px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--d);
+  background: rgba(6, 19, 27, 0.94);
+}
+
+.lz-ki-agent b {
+  color: #fff;
+  font: 600 14px/1.2 var(--f-display);
+  letter-spacing: 0.12em;
+}
+
+.lz-ki-agent span {
+  color: var(--d);
+  font: 500 12px/1.3 var(--f-text);
+  white-space: nowrap;
+}
+
+.lz-ki-agent em {
+  grid-column: 1 / 3;
+  color: var(--ink-2);
+  font: 500 12px/1.3 var(--f-text);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.lz-ki-agent[data-state='busy'] {
+  --d: var(--cyan);
+  box-shadow: 0 0 16px -4px var(--cyan);
+}
+
+.lz-ki-agent[data-state='warn'] { --d: var(--amber); }
+.lz-ki-agent[data-state='down'] { --d: var(--red); }
+
+.lz-ki-agent[data-state='idle'],
+.lz-ki-agent[data-state='unknown'] {
+  --d: var(--ink-3);
+  border-left-color: var(--ink-4);
+}
+
+.lz-ki-agent[data-state='idle'] b,
+.lz-ki-agent[data-state='unknown'] b {
+  color: var(--ink-3);
+}
+
+.lz-ki-low {
+  position: absolute;
+  left: 0;
+  top: 348px;
+  display: grid;
+  grid-template-columns: 1fr 190px 254px;
+  gap: 8px;
+  width: 802px;
+  height: 240px;
+}
+
+.lz-ki-low .lz-pan {
+  min-width: 0;
+}
+
+.lz-ki-orders > .lz-in,
+.lz-ki-orders .lz-pan-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lz-ki-orders .lz-pan-body,
+.lz-ki-list {
+  flex: 1 1 0;
+}
+
+.lz-ki-list {
+  min-height: 0;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.lz-ki-order {
+  padding: 5px 0 6px;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-ki-order:first-child {
+  border-top: 0;
+}
+
+.lz-ki-order b {
+  display: block;
+  color: var(--cyan);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+/* The owner's move is red, as in the list beside the pages; what has been lying for days is yellow. */
+.lz-ki-order[data-state='waiting'] b {
+  color: var(--red);
+}
+
+.lz-ki-order[data-state='backlog'] b {
+  color: var(--amber);
+}
+
+.lz-ki-order[data-state='backlog'] span {
+  color: var(--ink-2);
+}
+
+/* Figures older than twice the pace of their source: set back, and their heading says how old (parts.ts ageNote). */
+.lz-pan.stale .lz-pan-body,
+.lz-tag-body.stale {
+  opacity: 0.5;
+}
+
+.lz-pan.stale .lz-lab em,
+.lz-tag-body.stale .lz-lab em {
+  color: var(--amber);
+  opacity: 1;
+}
+
+/* Under the tubes of a unit: from when the fill levels are. */
+.lz-bays-at {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.lz-ki-order span {
+  color: var(--ink);
+  font: 500 14px/1.2 var(--f-text);
+}
+
+.lz-ki-forge {
+  margin: 8px 0 2px;
+}
+
+.lz-ki-forge b {
+  color: var(--green);
+  font: 700 32px/1 var(--f-display);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 18px rgba(69, 229, 148, 0.5);
+}
+
+.lz-ki-forge[data-state='down'] b {
+  color: var(--red);
+  text-shadow: 0 0 18px rgba(255, 75, 92, 0.5);
+}
+
+.lz-ki-forge[data-state='unknown'] b {
+  color: var(--amber);
+  text-shadow: none;
+}
+
+.lz-ki-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -2px 0 6px;
+}
+
+.lz-ki-ports i {
+  padding: 2px 6px;
+  border: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font: 600 12px/1.2 var(--f-text);
+  font-style: normal;
+}
+
+.lz-ki-cells {
+  display: block;
+  width: 100%;
+  height: 160px;
+  margin-top: 2px;
+}
+
+.lz-ki-cell-n {
+  fill: #fff;
+  font: 600 12px var(--f-display);
+  letter-spacing: 0.06em;
+}
+
+.lz-ki-cell-t {
+  fill: var(--ink-2);
+  font: 500 11px var(--f-text);
+}
+
+.lz-ki-cellfoot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-ki-cellfoot b {
+  margin-left: 3px;
+  color: var(--green);
+  font: 600 13px/1 var(--f-text);
+  letter-spacing: 0;
+}
+
+.lz-ki-cellfoot b[data-state='warn'] {
+  color: var(--amber);
+}
+
+/* ── Page ENERGIE: the flow ────────────────────────────────────────────── */
+
+.lz-fl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 802px;
+  height: 322px;
+}
+
+.lz-fl > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A point of light on a band that carries power; page-energy.ts moves it along the band by transform. */
+.lz-fl-light {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  will-change: transform;
+}
+
+.lz-fl-grid,
+.lz-fl-sun,
+.lz-fl-card {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--line-2);
+  background: rgba(6, 19, 27, 0.94);
+}
+
+.lz-fl-grid {
+  left: 0;
+  top: 18px;
+  width: 206px;
+  height: 200px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cyan);
+}
+
+.lz-fl-grid.in {
+  border-left-color: var(--green);
+}
+
+.lz-fl-grid > b {
+  display: block;
+  margin-top: 6px;
+  color: #fff;
+  font: 700 58px/1 var(--f-display);
+  text-shadow: 0 0 26px rgba(98, 217, 255, 0.45);
+  white-space: nowrap;
+}
+
+.lz-fl-grid.in > b {
+  text-shadow: 0 0 26px rgba(69, 229, 148, 0.5);
+}
+
+.lz-fl-grid > b i {
+  margin-left: 5px;
+  color: var(--cyan);
+  font: 600 22px/1 var(--f-display);
+  font-style: normal;
+}
+
+.lz-fl-grid.in > b i {
+  color: var(--green);
+}
+
+.lz-fl-grid > span {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-fl-ph {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.lz-fl-ph div {
+  display: grid;
+  grid-template-columns: 14px 1fr 44px;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.lz-fl-ph span {
+  color: var(--ink-3);
+  font: 600 12px/1 var(--f-display);
+}
+
+.lz-fl-ph i {
+  height: 6px;
+  background: linear-gradient(90deg, var(--c, var(--cyan)) calc(var(--f) * 100%), rgba(255, 255, 255, 0.07) calc(var(--f) * 100%));
+}
+
+.lz-fl-ph b {
+  color: var(--ink);
+  font: 600 13px/1 var(--f-text);
+  text-align: right;
+}
+
+.lz-fl-house {
+  position: absolute;
+  left: 302px;
+  top: 102px;
+  width: 164px;
+  text-align: center;
+}
+
+.lz-fl-house span {
+  display: block;
+  color: var(--cyan);
+  font: 400 12px/1.2 var(--f-display);
+  letter-spacing: 0.4em;
+}
+
+.lz-fl-house b {
+  display: block;
+  color: #fff;
+  font: 700 60px/1 var(--f-display);
+  text-shadow: 0 0 28px rgba(98, 217, 255, 0.5);
+}
+
+.lz-fl-house em {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.2em;
+}
+
+.lz-fl-sun {
+  left: 0;
+  top: 228px;
+  width: 206px;
+  height: 84px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--amber);
+}
+
+.lz-fl-sun > b {
+  display: block;
+  margin-top: 4px;
+  color: var(--amber);
+  font: 700 34px/1 var(--f-display);
+  text-shadow: 0 0 20px rgba(255, 182, 72, 0.4);
+}
+
+.lz-fl-sun > b i {
+  margin-left: 4px;
+  font: 600 15px/1 var(--f-display);
+  font-style: normal;
+}
+
+.lz-fl-sunmark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 2px rgba(255, 182, 72, 0.3), 0 0 10px var(--amber);
+  vertical-align: 1px;
+}
+
+.lz-fl-card {
+  left: 586px;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  column-gap: 9px;
+  width: 216px;
+  height: 60px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--violet);
+}
+
+.lz-fl-card svg {
+  width: 44px;
+  height: 44px;
+}
+
+.lz-fl-soc {
+  fill: #fff;
+  font: 600 21px var(--f-display);
+}
+
+.lz-fl-card b {
+  display: block;
+  color: #fff;
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.lz-fl-card span {
+  display: block;
+  color: var(--ink-2);
+  font: 500 12px/1.3 var(--f-text);
+  white-space: nowrap;
+}
+
+.lz-fl-card em {
+  display: block;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.2em;
+}
+
+.lz-fl-card u {
+  margin-left: 4px;
+  color: var(--ink-2);
+  font: 600 13px/1 var(--f-text);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.lz-fl-card u.on {
+  color: var(--amber);
+}
+
+/* Asleep or not reachable: the card stays in its place, set back. */
+.lz-fl-card.dim {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--ink-4);
+}
+
+.lz-fl-card.dim b {
+  color: var(--ink-2);
+}
+
+.lz-fl-low {
+  position: absolute;
+  left: 0;
+  top: 332px;
+  display: grid;
+  grid-template-columns: 424px 1fr 1fr;
+  gap: 8px;
+  width: 802px;
+  height: 256px;
+}
+
+.lz-fl-low .lz-pan {
+  min-width: 0;
+}
+
+.lz-fl-low .lz-pan-body {
+  margin-top: 6px;
+}
+
+.lz-fl-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+}
+
+.lz-fl-axis {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-fl-base {
+  fill: var(--ink-2);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-fl-peak {
+  fill: #fff;
+  font: 600 11px var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+/* ── A large figure with what it counts under it ───────────────────────── */
+
+.lz-bign {
+  margin: 8px 0 4px;
+}
+
+.lz-bign b {
+  display: block;
+  color: #fff;
+  font: 700 46px/1 var(--f-display);
+  text-shadow: 0 0 24px rgba(98, 217, 255, 0.4);
+}
+
+.lz-bign span {
+  display: block;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+/* ── Page NETZ ─────────────────────────────────────────────────────────── */
+
+.lz-nz-top {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 802px;
+  height: 320px;
+}
+
+.lz-nz-top > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lz-nz-fw-l {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.24em;
+}
+
+.lz-nz-fw-n {
+  fill: #fff;
+  font: 600 22px var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-nz-fw-x {
+  fill: var(--ink-2);
+  font: 500 12px var(--f-text);
+}
+
+/* A piece of the network: its bar on the left says how it is. */
+.lz-nd {
+  --d: var(--green);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  padding: 7px 10px 8px;
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--d);
+  background: rgba(6, 19, 27, 0.94);
+}
+
+.lz-nd.violet { --d: var(--violet); }
+.lz-nd[data-state='warn'] { --d: var(--amber); }
+.lz-nd[data-state='down'] { --d: var(--red); }
+.lz-nd[data-state='unknown'] { --d: var(--ink-4); }
+
+.lz-nd b {
+  display: flex;
+  align-items: baseline;
+  color: #fff;
+  font: 600 16px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-nd b span {
+  flex: 1;
+  margin-left: 8px;
+  color: var(--ink-3);
+  font: 400 10px/1 var(--f-display);
+  letter-spacing: 0.16em;
+  text-align: right;
+}
+
+.lz-nd em {
+  color: var(--cyan);
+  font: 600 17px/1.2 var(--f-text);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.lz-nd em i {
+  color: var(--ink-2);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.lz-nd u {
+  color: var(--ink-2);
+  font: 500 12px/1.3 var(--f-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lz-nz-sum {
+  position: absolute;
+  left: 204px;
+  top: 268px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.lz-nz-sum b {
+  color: var(--green);
+  font: 700 34px/1 var(--f-display);
+  text-shadow: 0 0 18px rgba(69, 229, 148, 0.5);
+}
+
+.lz-nz-sum[data-state='warn'] b {
+  color: var(--amber);
+  text-shadow: 0 0 18px rgba(255, 182, 72, 0.5);
+}
+
+.lz-nz-sum span {
+  color: var(--ink-2);
+  font: 400 12px/1 var(--f-display);
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+
+.lz-nz-low {
+  position: absolute;
+  left: 0;
+  top: 364px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 1fr;
+  gap: 8px;
+  width: 802px;
+  height: 224px;
+}
+
+.lz-nz-low .lz-pan {
+  min-width: 0;
+}
+
+.lz-nz-line {
+  margin-top: 8px;
+}
+
+.lz-nz-line > div {
+  display: flex;
+  align-items: baseline;
+}
+
+.lz-nz-line b {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.12em;
+}
+
+.lz-nz-line em {
+  margin-left: auto;
+  color: var(--cyan);
+  font: 600 13px/1.2 var(--f-text);
+  font-style: normal;
+}
+
+.lz-nz-line > span {
+  display: block;
+  padding: 6px 0;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+.lz-nz-spark {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+
+.lz-nz-line + .lz-fig {
+  margin-top: 6px;
+}
+
+/* ── Page HAUS ─────────────────────────────────────────────────────────── */
+
+.lz-hs-top {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: 350px 1fr 176px;
+  gap: 8px;
+  width: 802px;
+  height: 252px;
+}
+
+.lz-hs-top .lz-pan {
+  min-width: 0;
+}
+
+.lz-hs-airfield > .lz-in {
+  position: relative;
+}
+
+.lz-hs-air {
+  position: absolute;
+  left: 4px;
+  top: 30px;
+  width: 200px;
+  height: 182px;
+}
+
+.lz-hs-air svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lz-hs-num {
+  --t: var(--green);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  text-align: center;
+}
+
+.lz-hs-num[data-tone='amber'] { --t: var(--amber); }
+.lz-hs-num[data-tone='red'] { --t: var(--red); }
+
+.lz-hs-num b {
+  display: block;
+  color: #fff;
+  font: 700 58px/0.95 var(--f-display);
+  text-shadow: 0 0 26px rgba(98, 217, 255, 0.35);
+}
+
+.lz-hs-num span {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-hs-num em {
+  display: block;
+  margin-top: 3px;
+  color: var(--t);
+  font: 600 14px/1.2 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.3em;
+}
+
+.lz-hs-facts {
+  position: absolute;
+  right: 12px;
+  top: 34px;
+  width: 124px;
+}
+
+.lz-hs-contacts {
+  margin-top: 8px;
+}
+
+.lz-hs-contacts > div {
+  --d: var(--green);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-hs-contacts > div:first-child {
+  border-top: 0;
+}
+
+.lz-hs-contacts > div::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  background: var(--d);
+  box-shadow: 0 0 7px var(--d);
+}
+
+.lz-hs-contacts > div[data-state='open'] { --d: var(--cyan); }
+.lz-hs-contacts > div[data-state='warn'] { --d: var(--amber); }
+
+.lz-hs-contacts span {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-hs-contacts b {
+  margin-left: auto;
+  color: var(--ink-2);
+  font: 600 13px/1.2 var(--f-text);
+  white-space: nowrap;
+}
+
+.lz-hs-contacts > div[data-state='open'] b { color: var(--cyan); }
+.lz-hs-contacts > div[data-state='warn'] b { color: var(--amber); }
+
+.lz-hs-contacts + .lz-fig {
+  margin-top: 4px;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-hs-rooms {
+  position: absolute;
+  left: 0;
+  top: 262px;
+  width: 802px;
+  height: 326px;
+}
+
+.lz-hs-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 128px;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lz-hs-room {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--line-2);
+  border-top: 3px solid var(--cyan);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.lz-hs-room span {
+  color: var(--ink-3);
+  font: 400 11px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+.lz-hs-room b {
+  color: #fff;
+  font: 600 40px/1.1 var(--f-display);
+  white-space: nowrap;
+}
+
+.lz-hs-room em {
+  min-height: 15px;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 500 12px/1.25 var(--f-text);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.lz-hs-room[data-state='warn'] { border-top-color: var(--amber); }
+.lz-hs-room[data-state='warn'] b { color: var(--amber); }
+.lz-hs-room[data-state='off'] { border-top-color: var(--ink-4); }
+
+.lz-hs-room[data-state='off'] b {
+  color: var(--ink-3);
+  font-size: 22px;
+  line-height: 2;
+}
+
+/* ── Page DRAUSSEN ─────────────────────────────────────────────────────── */
+
+.lz-dr-scope {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 500px;
+  height: 588px;
+}
+
+.lz-dr-box {
+  position: relative;
+  width: 474px;
+  height: 474px;
+  margin: 22px auto 0;
+}
+
+.lz-dr-box > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The radar picture: a few dozen cells a side, stretched over the scope and cut to its circle. */
+.lz-dr-rain {
+  position: absolute;
+  left: 4.8%;
+  top: 4.8%;
+  width: 90.4%;
+  height: 90.4%;
+  border-radius: 50%;
+  background: rgba(6, 32, 44, 0.55);
+}
+
+.lz-dr-ring {
+  fill: var(--ink-3);
+  font: 400 10px var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-dr-compass {
+  fill: var(--cyan);
+  font: 600 13px var(--f-display);
+}
+
+.lz-dr-plane {
+  fill: #fff;
+  font: 600 11px var(--f-display);
+  letter-spacing: 0.06em;
+  paint-order: stroke;
+  stroke: rgba(4, 16, 26, 0.85);
+  stroke-width: 3px;
+}
+
+.lz-dr-alt {
+  fill: var(--ink-2);
+  font: 500 10px var(--f-text);
+  paint-order: stroke;
+  stroke: rgba(4, 16, 26, 0.85);
+  stroke-width: 3px;
+}
+
+.lz-dr-sources {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 34px;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+/* The beam goes round in nine seconds, five steps a second: one turn of a layer, nothing under it is drawn again. */
+.lz-dr-beam {
+  position: absolute;
+  left: 4.8%;
+  top: 4.8%;
+  width: 90.4%;
+  height: 90.4%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(98, 217, 255, 0) 0%, rgba(98, 217, 255, 0) 78%, rgba(98, 217, 255, 0.26) 100%);
+  pointer-events: none;
+  animation: lz-dr-beam 9s steps(45) infinite;
+}
+
+@keyframes lz-dr-beam {
+  to { transform: rotate(360deg); }
+}
+
+.lz-dr-side {
+  position: absolute;
+  left: 508px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 294px;
+  height: 588px;
+}
+
+.lz-dr-side .lz-pan:first-child {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.lz-dr-side .lz-pan-body {
+  margin-top: 6px;
+}
+
+.lz-dr-row {
+  display: grid;
+  grid-template-columns: 76px 44px 1fr 52px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--f-text);
+}
+
+.lz-dr-row:first-child {
+  border-top: 0;
+}
+
+.lz-dr-row b {
+  color: var(--amber);
+  font: 600 14px/1.2 var(--f-display);
+  letter-spacing: 0.08em;
+}
+
+.lz-dr-row em {
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 600;
+  text-align: right;
+}
+
+.lz-dr-bars {
+  --c: var(--rain);
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 52px;
+  margin-top: 9px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.lz-dr-bars.snow {
+  --c: var(--snow);
+}
+
+.lz-dr-bars i {
+  flex: 1 1 0;
+  height: calc(4% + var(--f) * 96%);
+  background: linear-gradient(0deg, transparent -60%, var(--c));
+}
+
+.lz-dr-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-dr-verdict {
+  margin-top: 10px;
+  color: var(--rain);
+  font: 400 12px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-dr-verdict.snow {
+  color: var(--snow);
+}
+
+.lz-dr-scale {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+/* The day page: bins that were fetched this morning, and no deadline open. */
+.lz-chip.when[data-near='done'] {
+  --c: var(--ink-3);
+  color: var(--ink-2);
+}
+
+.lz-kv.ok > em {
+  color: var(--green);
+}
+
+/* The house: a contact that has said "open" for days, and the thermometers without a value, named in a line. */
+.lz-hs-contacts > div[data-state='stuck'] { --d: var(--ink-4); }
+.lz-hs-contacts > div[data-state='stuck'] b { color: var(--ink-3); }
+
+.lz-hs-tiles {
+  grid-template-columns: repeat(min(var(--n, 4), 4), 1fr);
+}
+
+.lz-hs-silent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-hs-silent span {
+  flex: 0 0 100%;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+.lz-hs-silent b {
+  color: var(--ink-2);
+  font: 500 13px/1.3 var(--f-text);
+  white-space: nowrap;
+}
+
+/* The longest word on the rail keeps clear of the edge. */
+[data-view='home'] .lz-nav span {
+  letter-spacing: 0.04em;
+}
+
+/* Ring labels stay readable over the rain. */
+.lz-dr-ring {
+  fill: var(--ink);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #06131b;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* The room tiles take the height their field has; the thermometers without a value keep the line at its foot. */
+.lz-hs-rooms > .lz-in {
+  display: flex;
+  flex-direction: column;
+}
+
+.lz-hs-rooms .lz-pan-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lz-hs-rooms .lz-hs-tiles {
+  flex: 1 1 0;
+  grid-auto-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.lz-hs-rooms .lz-hs-silent {
+  flex: none;
+}
+
+/* A room's tile: the figure on top, the course of its day below, filling what the field has. */
+.lz-hs-room {
+  justify-content: flex-start;
+  padding-top: 12px;
+}
+
+.lz-hs-course {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--line-2);
+  overflow: visible;
+}
+
+.lz-hs-range {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.lz-hs-range i {
+  margin-right: auto;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.2em;
+}
+
+.lz-hs-range u {
+  color: var(--ink-2);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* A contact to look at: the line stays one line. */
+.lz-hs-contacts > div[data-state='stuck'] b {
+  font-size: 12px;
+}
+
+/* Tomorrow in one line, where the appointments of today leave room for no more. */
+.lz-sublab.one {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.lz-sublab.one b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font: 500 14px/1.3 var(--f-text);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* The closing line of the orders: how many more there are, and how long the oldest has been lying. */
+.lz-ki-more {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+  color: var(--ink-2);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+
+.lz-ki-more[data-state='backlog'] {
+  color: var(--amber);
+}
+
+.lz-ki-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The arc round the hub of the herd: one turn in eight seconds, forty steps, moved by transform alone. */
+.lz-ki-ring {
+  position: absolute;
+  box-sizing: border-box;
+  width: 94px;
+  height: 94px;
+  margin: -47px 0 0 -47px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--cyan);
+  border-right-color: rgba(98, 217, 255, 0.3);
+  border-radius: 50%;
+  animation: lz-spin 8s steps(40) infinite;
+  will-change: transform;
+}
+
+/* The four short fields of the Netz page hold one line more each: their lines stand a little closer. */
+.lz-nz-low .lz-fig {
+  padding: 4px 0;
+}
+
+.lz-hs-gather {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.2em;
+}
+
+/* Figures shown from an earlier report while Home Assistant does not answer: set back, their time in the heading. */
+.lz-hs.held .lz-pan-body,
+.lz-fl-grid.stale > b,
+.lz-fl-grid.stale .lz-fl-ph {
+  opacity: 0.5;
+}
+
+.lz-fl-grid.stale > span {
+  color: var(--amber);
+}

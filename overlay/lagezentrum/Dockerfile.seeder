@@ -1,0 +1,17 @@
+# Lagezentrum seeder: the fork's seed scripts plus a small scheduler.
+FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+
+WORKDIR /app
+ENV npm_config_install_links=true
+
+# Same dependency set the relay image installs for scripts/.
+COPY scripts/package.json scripts/package-lock.json ./scripts/
+COPY scripts/vendor/deepmerge/ ./scripts/vendor/deepmerge/
+RUN npm ci --prefix scripts --omit=dev --omit=optional --ignore-scripts
+
+COPY scripts/ ./scripts/
+COPY shared/ ./shared/
+COPY lagezentrum/seeder/ ./lagezentrum/seeder/
+
+USER node
+CMD ["node", "lagezentrum/seeder/loop.mjs"]

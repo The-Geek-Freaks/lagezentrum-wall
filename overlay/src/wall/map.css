@@ -1,0 +1,258 @@
+/*
+ * The first screen: the world as dots, in the frame of the other two. The
+ * rail counts the layers of the map; the map takes the rest of the stage.
+ * At rest one thing moves: the ring of the target mark, in steps.
+ */
+
+[data-view='map'] {
+  --nav-w: 56px;
+}
+
+[data-view='map'] .lz-nav {
+  top: 5px;
+}
+
+[data-view='map'] .lz-nav b {
+  font: 700 22px/1 var(--f-display);
+  letter-spacing: 0.02em;
+}
+
+.lz-wm {
+  position: absolute;
+  left: 64px;
+  top: 8px;
+  width: 888px;
+  height: 452px;
+}
+
+.lz-wm-map,
+.lz-wm-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Names stay readable over dots of any colour. */
+.lz-wm-name {
+  font: 600 10px var(--f-display);
+  letter-spacing: 0.1em;
+  paint-order: stroke;
+  stroke: #04101a;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* What the brightness of the dots means. */
+.lz-wm-sun {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  padding: 2px 6px 3px;
+  background: rgba(4, 16, 26, 0.88);
+  color: var(--ink-2);
+  font: 400 10px/1.5 var(--f-display);
+  letter-spacing: 0.2em;
+  text-align: right;
+}
+
+.lz-wm-sun b {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ── The target mark ───────────────────────────────────────────────────── */
+
+.lz-wm-lock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  transition: transform 0.9s cubic-bezier(0.3, 0.85, 0.25, 1);
+  will-change: transform;
+}
+
+.lz-wm.locked .lz-wm-lock {
+  visibility: visible;
+}
+
+/* The ring turns in steps of twelve degrees, five a second: the one part of the map that moves at rest. */
+.lz-wm-lock i {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--lock, var(--red));
+  border-radius: 50%;
+  animation: lz-wm-turn 6s steps(30) infinite;
+}
+
+@keyframes lz-wm-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* The cross around it stands still. */
+.lz-wm-lock b {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  background:
+    linear-gradient(var(--lock, var(--red)), var(--lock, var(--red))) 0 50% / 12px 1.5px no-repeat,
+    linear-gradient(var(--lock, var(--red)), var(--lock, var(--red))) 100% 50% / 12px 1.5px no-repeat,
+    linear-gradient(var(--lock, var(--red)), var(--lock, var(--red))) 50% 0 / 1.5px 12px no-repeat,
+    linear-gradient(var(--lock, var(--red)), var(--lock, var(--red))) 50% 100% / 1.5px 12px no-repeat;
+}
+
+.lz-wm-link {
+  visibility: hidden;
+}
+
+.lz-wm.locked .lz-wm-link {
+  visibility: visible;
+}
+
+/* ── The window: two fixed places, the one on the other side of its target ── */
+
+.lz-wm-focus {
+  position: absolute;
+  width: 300px;
+  visibility: hidden;
+}
+
+.lz-wm.locked .lz-wm-focus {
+  visibility: visible;
+}
+
+.lz-wm-focus[data-place='top'] {
+  left: 6px;
+  top: 6px;
+}
+
+.lz-wm-focus[data-place='bottom'] {
+  right: 6px;
+  bottom: 6px;
+}
+
+.lz-wm-focus > .lz-in {
+  padding: 9px 12px 10px;
+}
+
+.lz-wm-focus h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 5px 0 0;
+  color: #fff;
+  font: 700 24px/1.05 var(--f-display);
+  letter-spacing: 0.1em;
+}
+
+.lz-wm-focus h2 em {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-3);
+  font: 400 10px/1 var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.lz-wm-focus p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font: 500 15px/1.25 var(--f-text);
+}
+
+.lz-wm-focus u {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink-3);
+  font: 400 10px/1.3 var(--f-display);
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  /* Two lines where a place has a headline: how often it was named, then where the headline is from. */
+  white-space: pre-line;
+}
+
+/* ── The log ───────────────────────────────────────────────────────────── */
+
+.lz-wm-log {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+}
+
+.lz-wm-log > .lz-in {
+  padding: 8px 11px;
+}
+
+.lz-wm-rows {
+  margin-top: 4px;
+}
+
+.lz-wm-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 7px;
+  padding: 3px 0 4px;
+  border-top: 1px solid rgba(31, 86, 112, 0.4);
+}
+
+.lz-wm-row:first-child {
+  border-top: 0;
+}
+
+.lz-wm-row i {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  background: var(--c);
+  transform: rotate(45deg);
+}
+
+.lz-wm-row span {
+  color: var(--ink-3);
+  font: 400 9px/1.4 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+/* The name has the second line to itself. */
+.lz-wm-row b {
+  grid-column: 2 / 4;
+  color: var(--ink-2);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-wm-row em {
+  color: var(--ink-3);
+  font: 500 12px/1.2 var(--f-text);
+  font-style: normal;
+  text-align: right;
+}
+
+.lz-wm-row.on {
+  background: linear-gradient(90deg, rgba(255, 75, 92, 0.2), transparent);
+}
+
+.lz-wm-row.on b {
+  color: #fff;
+}
+
+/* Over the map every area has a dark ground of its own (panels.css); the one whose layer the target belongs to is filled all the same. */
+[data-view='map'] .lz-nav > div.on {
+  background: var(--c);
+}
