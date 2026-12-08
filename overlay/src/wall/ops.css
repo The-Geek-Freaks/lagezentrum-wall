@@ -1,0 +1,636 @@
+/*
+ * The second screen's pages in the language of the fields (panels.css): the
+ * main page with its ring of countries, the crisis regions under a band of the
+ * dot map, the map of origins, and the firewall's clock. The stage stays 960
+ * by 540: the screen hangs two metres away, type stays as large as it was.
+ */
+
+/* The rail is wide enough for its longest word; the pages begin beside it. */
+[data-view='ops'] {
+  --nav-w: 56px;
+}
+
+.lz-ops {
+  padding-left: 64px;
+}
+
+.lz-ops .lz-none {
+  padding: 8px 0;
+  color: var(--ink-3);
+  font: 400 12px/1.3 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+/* A field whose list fills what the heading leaves: the list can then measure what fits. */
+.lz-ops .lz-pan {
+  min-width: 0;
+  min-height: 0;
+}
+
+.lz-ops .lz-pan > .lz-in {
+  display: flex;
+  flex-direction: column;
+}
+
+.lz-ops .lz-pan-body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.lz-hls {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The rows of a list share what room their field has, instead of leaving it all at the foot. */
+.lz-lage .lz-hls,
+.lz-rg .lz-hls,
+.lz-ab .lz-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.lz-lage .lz-hls > *,
+.lz-rg .lz-hls > *,
+.lz-ab .lz-bars > * {
+  flex: none;
+}
+
+.lz-ab .lz-bars {
+  box-sizing: border-box;
+  padding-bottom: 6px;
+}
+
+/* ── Headlines ─────────────────────────────────────────────────────────── */
+
+.lz-hl {
+  position: relative;
+  padding: 7px 4px 8px 14px;
+  border-top: 1px solid rgba(31, 86, 112, 0.45);
+}
+
+.lz-hl:first-child {
+  border-top: 0;
+}
+
+.lz-hl::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  background: var(--s, var(--ink-4));
+  box-shadow: 0 0 10px var(--s, transparent);
+}
+
+.lz-hl.lead { --s: var(--orange); }
+.lz-hl[data-sev='k'] { --s: var(--red); }
+.lz-hl[data-sev='h'] { --s: var(--orange); }
+.lz-hl[data-sev='m'] { --s: var(--amber); }
+
+.lz-hl > b {
+  display: block;
+  color: var(--ink);
+  font: 500 15px/1.22 var(--f-text);
+}
+
+.lz-hl.lead > b {
+  color: #fff;
+  font: 600 20px/1.18 var(--f-text);
+}
+
+.lz-hl > span {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font: 400 11px/1.3 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-hl > span > i {
+  margin-right: 8px;
+  color: var(--red);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* The number that also stands on the map; every row of a crisis column keeps its room. */
+.lz-hl.num {
+  padding-right: 32px;
+}
+
+.lz-hl-n {
+  position: absolute;
+  right: 5px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  background: var(--s, var(--ink-3));
+  color: #071018;
+  font: 600 11px/1 var(--f-text);
+  font-style: normal;
+  transform: rotate(45deg);
+}
+
+.lz-hl-n u {
+  text-decoration: none;
+  transform: rotate(-45deg);
+}
+
+/* ── LAGE ──────────────────────────────────────────────────────────────── */
+
+.lz-lage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 378fr 232fr 258fr;
+  gap: 8px;
+}
+
+.lz-lage-mid {
+  display: grid;
+  grid-template-rows: 250px minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lz-lage-right {
+  display: grid;
+  grid-template-rows: 238fr 172fr;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lz-lage-right .lz-hl > b {
+  font-size: 14px;
+}
+
+.lz-rad {
+  position: relative;
+  height: 212px;
+  margin-top: 2px;
+}
+
+.lz-rad svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lz-rad-name {
+  fill: var(--ink);
+  font: 600 10px var(--f-display);
+  letter-spacing: 0.08em;
+}
+
+.lz-rad-c {
+  position: absolute;
+  left: 50%;
+  top: 94px;
+  width: 56px;
+  margin-left: -28px;
+  text-align: center;
+}
+
+.lz-rad-c b {
+  display: block;
+  color: #fff;
+  font: 700 25px/1 var(--f-display);
+}
+
+.lz-rad-c span {
+  color: var(--ink-3);
+  font: 400 8px/1.6 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-lage-markets > .lz-in {
+  padding: 7px 10px;
+}
+
+.lz-quotes {
+  margin-top: 3px;
+}
+
+.lz-qrow {
+  display: grid;
+  grid-template-columns: 62px 1fr 56px 50px;
+  align-items: center;
+  column-gap: 5px;
+  padding: 2px 0;
+}
+
+.lz-qrow b {
+  color: var(--ink);
+  font: 600 13px/1.2 var(--f-display);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.lz-qrow svg {
+  width: 100%;
+  height: 16px;
+}
+
+.lz-qrow svg polyline { stroke: var(--green); }
+.lz-qrow svg[data-trend='down'] polyline { stroke: var(--red); }
+
+.lz-qrow em {
+  color: var(--ink);
+  font: 500 13px/1.2 var(--f-text);
+  font-style: normal;
+  text-align: right;
+}
+
+.lz-qrow u {
+  color: var(--green);
+  font: 600 12px/1.2 var(--f-text);
+  text-align: right;
+  text-decoration: none;
+}
+
+.lz-qrow u.dn {
+  color: var(--red);
+}
+
+/* ── REGIONEN ──────────────────────────────────────────────────────────── */
+
+.lz-rg {
+  position: absolute;
+  inset: 0;
+}
+
+.lz-rg-map {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 176px;
+}
+
+.lz-rg-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lz-rg-num {
+  fill: #071018;
+  font: 600 11px var(--f-text);
+}
+
+.lz-rg-cols {
+  position: absolute;
+  inset: 184px 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lz-rg-cols > [hidden] {
+  display: none;
+}
+
+/* The size of type page-crises.ts found: the largest in which every story still fits, for the page or for one column. */
+.lz-rg-cols .lz-hl > b {
+  font-size: var(--hl, 15px);
+}
+
+/* How grave a column is: one slanted block per story, in its colour. */
+.lz-sev {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.lz-sev i {
+  width: 12px;
+  height: 8px;
+  background: var(--c);
+  transform: skewX(-18deg);
+}
+
+/* A ring that asks for a look: five steps in two seconds, on the grid. */
+.lz-ping {
+  animation: lz-ping5 2s steps(5) infinite;
+}
+
+/* ── ANGRIFFE ──────────────────────────────────────────────────────────── */
+
+.lz-at {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 620fr 256fr;
+  gap: 8px;
+}
+
+.lz-at-map svg {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: visible;
+}
+
+.lz-at-label {
+  fill: #fff;
+  font: 600 11px var(--f-display);
+  letter-spacing: 0.08em;
+  paint-order: stroke;
+  stroke: #06131b;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.lz-at-num {
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.lz-at-num b {
+  color: #fff;
+  font: 700 54px/1 var(--f-display);
+  text-shadow: 0 0 30px rgba(255, 75, 92, 0.6);
+}
+
+.lz-at-num span {
+  color: var(--red);
+  font: 400 13px/1 var(--f-display);
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+
+.lz-at-src {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  color: var(--ink-3);
+  font: 400 9px/1 var(--f-display);
+  letter-spacing: 0.16em;
+}
+
+.lz-at-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 150px;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lz-bars {
+  margin-top: 4px;
+}
+
+/* A name, its count, and a bar under both. */
+.lz-bar2 {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 5px 0;
+}
+
+.lz-bar2 b {
+  color: var(--ink);
+  font: 600 14px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.lz-bar2 em {
+  color: var(--amber);
+  font: 600 16px/1.2 var(--f-display);
+  font-style: normal;
+  text-align: right;
+}
+
+.lz-bar2 i {
+  grid-column: 1 / 3;
+  height: 5px;
+  background: linear-gradient(90deg, var(--amber) calc(var(--f) * 100%), rgba(255, 255, 255, 0.07) calc(var(--f) * 100%));
+}
+
+.lz-at-dns {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lz-at-dns > * {
+  flex: none;
+}
+
+.lz-at-dns .lz-sublab {
+  margin-top: 5px;
+}
+
+.lz-at-domain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 3px 0;
+}
+
+.lz-at-domain span {
+  color: var(--ink);
+  font: 500 13px/1.25 var(--f-text);
+  overflow-wrap: anywhere;
+}
+
+.lz-at-domain b {
+  color: var(--violet);
+  font: 600 13px/1.25 var(--f-text);
+}
+
+/* ── ABWEHR ────────────────────────────────────────────────────────────── */
+
+.lz-ab {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 330fr 246fr 292fr;
+  gap: 8px;
+}
+
+.lz-ab .lz-bar2 {
+  padding: 8px 0;
+}
+
+.lz-ab-dial {
+  position: relative;
+  height: 284px;
+}
+
+.lz-ab-dial svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lz-ab-hour {
+  fill: var(--ink-3);
+  font: 400 11px var(--f-display);
+  letter-spacing: 0.08em;
+}
+
+.lz-ab-c {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 108px;
+  text-align: center;
+}
+
+.lz-ab-c b {
+  display: block;
+  color: #fff;
+  font: 700 50px/1 var(--f-display);
+  text-shadow: 0 0 28px rgba(255, 75, 92, 0.55);
+}
+
+.lz-ab-c span {
+  color: var(--red);
+  font: 400 10px/1.8 var(--f-display);
+  letter-spacing: 0.22em;
+}
+
+/* The two lines' shares of the last hour. */
+.lz-split {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: 4px 0 3px;
+}
+
+.lz-split i {
+  flex: 1 1 0;
+  background: var(--red);
+}
+
+.lz-split i + i {
+  background: var(--orange);
+}
+
+.lz-split-l {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font: 400 10px/1.4 var(--f-display);
+  letter-spacing: 0.14em;
+}
+
+.lz-ab-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lz-ab-row span {
+  display: block;
+  color: var(--ink-3);
+  font: 400 9px/1.4 var(--f-display);
+  letter-spacing: 0.18em;
+}
+
+.lz-ab-row b {
+  color: var(--ink);
+  font: 600 17px/1.2 var(--f-text);
+}
+
+/* The list takes what the field has; CrowdSec keeps its place at the foot. */
+.lz-ab-feed .lz-pan-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.lz-logs {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.lz-log2 {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 56px 30px;
+  align-items: baseline;
+  column-gap: 5px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(31, 86, 112, 0.4);
+}
+
+.lz-log2:first-child {
+  border-top: 0;
+}
+
+.lz-log2 span {
+  color: var(--ink-3);
+  font: 500 12px/1.2 var(--f-text);
+}
+
+.lz-log2 b {
+  color: var(--ink);
+  font: 600 14px/1.2 var(--f-text);
+}
+
+.lz-log2 em {
+  color: var(--amber);
+  font: 600 13px/1.2 var(--f-text);
+  font-style: normal;
+  text-align: right;
+}
+
+.lz-log2 u {
+  color: var(--ink-3);
+  font: 400 10px/1.2 var(--f-display);
+  letter-spacing: 0.1em;
+  text-align: right;
+  text-decoration: none;
+}
+
+.lz-log2.new {
+  background: linear-gradient(90deg, rgba(255, 75, 92, 0.16), transparent);
+}
+
+.lz-log2.new b {
+  color: #fff;
+}
+
+.lz-ab-crowd {
+  flex: none;
+}
+
+.lz-ops .lz-lab.lz-grp {
+  margin-top: 6px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(31, 86, 112, 0.6);
+}
+
+.lz-ab-cs {
+  margin-top: 6px;
+  color: var(--ink);
+  font: 500 14px/1.25 var(--f-text);
+}
+
+.lz-ab-cs b {
+  margin-right: 8px;
+  color: var(--violet);
+  font: 700 26px/1 var(--f-display);
+}

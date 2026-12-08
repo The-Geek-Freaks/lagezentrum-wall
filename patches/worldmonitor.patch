@@ -1,0 +1,108 @@
+diff --git a/package-lock.json b/package-lock.json
+index dd0807c..311abe8 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -17,6 +17,8 @@
+         "@deck.gl/maplibre": "^9.4.0",
+         "@dodopayments/convex": "^0.2.8",
+         "@e965/xlsx": "0.20.3",
++        "@fontsource/antonio": "^5.3.1",
++        "@fontsource/barlow-semi-condensed": "^5.3.1",
+         "@fontsource/nunito": "^5.2.7",
+         "@fontsource/tajawal": "^5.2.7",
+         "@noble/hashes": "1.4.0",
+@@ -2900,6 +2902,24 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/@fontsource/antonio": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/@fontsource/antonio/-/antonio-5.3.1.tgz",
++      "integrity": "sha512-2a/0NtgUma7y20MUd6/3MiqMfTSL0bRncI8/fEB3OlRQ2WDdWQ6xDeco11LCWFjH8iQ/7JzB15C0WSpmxUYkAw==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
++    "node_modules/@fontsource/barlow-semi-condensed": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/@fontsource/barlow-semi-condensed/-/barlow-semi-condensed-5.3.1.tgz",
++      "integrity": "sha512-Yhp9eZeIW1jqcDDjxipJgK6PoVu0yk80TJbQQR45NEdJny9A9EanULALvAQoh3IKKk/67HTUDkFVl63QHZh89A==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
+     "node_modules/@fontsource/nunito": {
+       "version": "5.2.7",
+       "resolved": "https://registry.npmjs.org/@fontsource/nunito/-/nunito-5.2.7.tgz",
+diff --git a/package.json b/package.json
+index b654815..1b049aa 100644
+--- a/package.json
++++ b/package.json
+@@ -294,6 +294,8 @@
+     "@deck.gl/maplibre": "^9.4.0",
+     "@dodopayments/convex": "^0.2.8",
+     "@e965/xlsx": "0.20.3",
++    "@fontsource/antonio": "^5.3.1",
++    "@fontsource/barlow-semi-condensed": "^5.3.1",
+     "@fontsource/nunito": "^5.2.7",
+     "@fontsource/tajawal": "^5.2.7",
+     "@noble/hashes": "1.4.0",
+diff --git a/scripts/ais-relay.cjs b/scripts/ais-relay.cjs
+index 4ab03bf..54c8b8e 100644
+--- a/scripts/ais-relay.cjs
++++ b/scripts/ais-relay.cjs
+@@ -6487,7 +6487,12 @@ function startDigestBuildWatch() {
+ // catalog places a feed in, so every catalog feed is fetched whether or not a
+ // reader requests its language (scripts/lib/news-digest-warm.cjs).
+ // ─────────────────────────────────────────────────────────────
+-const DIGEST_WARM_CELLS = requireShared('news-digest-warm-cells.json');
++// Lagezentrum: DIGEST_WARM_ONLY="full:en" keeps the cycle to the digests somebody on this install reads
++// (comma-separated edition:language pairs). Unset, every cell is warmed, as upstream does. Measured on
++// 8 December 2026: the 68 cells kept the app's process at a third of a core for digests nobody saw.
++const DIGEST_WARM_ONLY = (process.env.DIGEST_WARM_ONLY || '').split(',').map((cell) => cell.trim()).filter(Boolean);
++const DIGEST_WARM_CELLS = requireShared('news-digest-warm-cells.json')
++  .filter((cell) => DIGEST_WARM_ONLY.length === 0 || DIGEST_WARM_ONLY.includes(`${cell.edition}:${cell.lang}`));
+ let digestWarmInFlight = false;
+ 
+ async function seedDigestWarm() {
+@@ -6850,7 +6855,10 @@ function startMiddleEastStrikesV2Loop() {
+ // so service statuses are always cached (TTL is 30 min).
+ // ─────────────────────────────────────────────────────────────
+ const SERVICE_STATUSES_SEED_INTERVAL_MS = 15 * 60 * 1000; // 15 min (TTL/2)
+-const SERVICE_STATUSES_RPC_URL = 'https://api.worldmonitor.app/api/infrastructure/v1/list-service-statuses';
++// Lagezentrum fork: the warm-pings keep this stack's own API warm (API_BASE_URL in compose.yaml). Without it they
++// went to the original project's cloud every few minutes and were refused there (HTTP 401, 258 times in 12 hours).
++const WARM_PING_BASE = (process.env.API_BASE_URL || 'https://api.worldmonitor.app').replace(/\/+$/, '');
++const SERVICE_STATUSES_RPC_URL = `${WARM_PING_BASE}/api/infrastructure/v1/list-service-statuses`;
+ 
+ async function seedServiceStatuses() {
+   try {
+@@ -7988,7 +7996,7 @@ function warmPingHeaders(extra = {}) {
+ // keeps CDN caching from hiding the handler from the warm-ping loop.
+ // ─────────────────────────────────────────────────────────────
+ const CII_WARM_PING_INTERVAL_MS = 8 * 60 * 1000; // 8 min (live cache TTL is 10 min)
+-const CII_RPC_URL = 'https://api.worldmonitor.app/api/intelligence/v1/get-risk-scores';
++const CII_RPC_URL = `${WARM_PING_BASE}/api/intelligence/v1/get-risk-scores`;
+ 
+ function ciiWarmPingUrl() {
+   return `${CII_RPC_URL}?_wm_warm_ping=${Date.now()}`;
+@@ -8028,7 +8036,7 @@ function startCiiWarmPingLoop() {
+ // seconds after the interval starts, so a 5-minute tick could land just before
+ // expiry and re-read the cached reading on every other tick.
+ const CHOKEPOINT_WARM_PING_INTERVAL_MS = 6 * 60 * 1000;
+-const CHOKEPOINT_RPC_URL = 'https://api.worldmonitor.app/api/supply-chain/v1/get-chokepoint-status';
++const CHOKEPOINT_RPC_URL = `${WARM_PING_BASE}/api/supply-chain/v1/get-chokepoint-status`;
+ 
+ async function seedChokepointWarmPing() {
+   try {
+@@ -8074,7 +8082,7 @@ function startChokepointWarmPingLoop() {
+ // seed-meta on every live fetch; we just need to call it regularly.
+ // ─────────────────────────────────────────────────────────────
+ const CABLE_HEALTH_WARM_PING_INTERVAL_MS = 30 * 60 * 1000; // 30 min
+-const CABLE_HEALTH_RPC_URL = 'https://api.worldmonitor.app/api/infrastructure/v1/get-cable-health';
++const CABLE_HEALTH_RPC_URL = `${WARM_PING_BASE}/api/infrastructure/v1/get-cable-health`;
+ 
+ async function seedCableHealthWarmPing() {
+   try {
