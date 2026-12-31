@@ -1,0 +1,26 @@
+Lagezentrum Wall
+================
+
+This wall display is built from Lagezentrum Wall
+(https://github.com/The-Geek-Freaks/lagezentrum-wall), a set of additions to
+World Monitor (https://github.com/koala73/worldmonitor). Both are licensed
+under the GNU Affero General Public License v3.0 only (AGPL-3.0-only).
+
+It is not an offering of World Monitor and is not affiliated with it.
+"World Monitor" is the name of that project.
+
+Built on:      World Monitor, commit 70abc1eb92e6aeda8708e272c522756ee62abf31, version 2.11.10
+Licence text:  /quelle/LICENSE.txt
+Source:        https://github.com/The-Geek-Freaks/lagezentrum-wall
+               overlay/ holds what the wall adds, patches/worldmonitor.patch what it
+               changes in World Monitor, scripts/assemble.sh puts both onto that commit.
+
+If you run a changed version of this wall for others over a network, the licence
+asks you to offer them the source of your version. Say here where it is: this file
+is lagezentrum/QUELLE.txt in the source tree and is served as /quelle/index.txt.
+
+What the wall adds to World Monitor, in short:
+- its own entry page wall.html with three views (src/wall/)
+- API routes under /api/wall/: frame, status, outside, translate (api/wall/)
+- its own container setup (lagezentrum/), which builds only the wall display
+- the dashboard, sign-in, Pro and upgrade pages are not part of the image

@@ -52,9 +52,9 @@ flowchart LR
   quotes. The wall uses only sources that need no key and no account.
 - **`overlay/`** is what this project adds: the wall's client (`src/wall`, plain TypeScript and CSS, no framework),
   its API (`api/wall`), the shared types (`shared/wall-frame.ts`), tests, and the stack (`lagezentrum/`).
-- **`patches/worldmonitor.patch`** is what it changes in World Monitor: two typeface packages and one switch that
-  keeps the relay from warming news digests in sixty languages nobody reads (it cut the API process from 22 % of a
-  core to 1.4 %).
+- **`patches/worldmonitor.patch`** is what it changes in World Monitor: two typeface packages, and two things in
+  the relay. A switch keeps it from warming news digests in sixty languages nobody reads (it cut the API process
+  from 22 % of a core to 1.4 %), and its warm-up calls go to this stack's own API instead of World Monitor's cloud.
 - **A reporter** is yours to write: a small job on your side that knows your house and posts what it knows.
   The wall never reaches into your network by itself, except for a reachability check of the servers you name.
   See [docs/REPORTER.md](docs/REPORTER.md).
@@ -64,7 +64,8 @@ flowchart LR
 
 ## Quick start
 
-You need Git, Node.js 22 or newer, and for the full stack Docker.
+You need Git, Bash, Node.js 24 with its npm 11 (the version World Monitor pins; the npm 10 that comes with
+Node.js 22 rejects the lock file), and for the full stack Docker with Compose.
 
 ### Look at it with example data (no Docker)
 
@@ -82,12 +83,16 @@ The demo server answers the wall's three requests from `demo/fixtures/` and move
 
 ```bash
 scripts/assemble.sh
-cp .env.example .env                     # fill in the four secrets, see the comments in the file
+cp .env.example .env                     # fill in the five secrets, see the comments in the file
 docker compose up -d --build             # first build takes a few minutes
 ```
 
 Then open `http://<host>:8791/?wall=map` on the first television, `?wall=ops` on the second, `?wall=home` on the
 third. LZ 01 and LZ 02 work at once. LZ 03 fills as soon as a reporter posts.
+
+The stack starts with four of the five secrets, and the screens fill. Without the fifth, `WORLDMONITOR_RELAY_KEY`,
+the app refuses the relay's warm-up calls (HTTP 401), so nothing keeps the news digest and the risk index warm
+between the screens' requests.
 
 ## Settings
 
@@ -106,8 +111,9 @@ third. LZ 01 and LZ 02 work at once. LZ 03 fills as soon as a reporter posts.
 
 **In `.env` / `compose.yaml`:** `LZ_PORT` (8791), `LZ_INGEST_TOKEN` (what a reporter must send),
 `LZ_SERVERS` (`id:address:NAME,…` — machines whose reachability the wall checks itself),
-`LZ_REGIONAL_FEED` and `LZ_REGIONAL_NAME` (an RSS/Atom/RDF feed for the field "REGION" on LZ 02; empty: the field stays
-empty), `DIGEST_WARM_ONLY` (leave at `full:en`).
+`LZ_REGIONAL_FEED` and `LZ_REGIONAL_NAME` (an RSS/Atom/RDF feed for the field "REGION" on LZ 02 and the name shown
+with its headlines; the feed has to be on a public address, the API does not fetch from private ones; without a
+feed the field has no headlines and keeps its waiting line), `DIGEST_WARM_ONLY` (leave at `full:en`).
 
 **In the code,** because they are facts about a place: latitude and longitude for aircraft and rain radar
 (`overlay/api/wall/outside.ts`), the same point for the attack map (`overlay/src/wall/page-attacks.ts`), the name

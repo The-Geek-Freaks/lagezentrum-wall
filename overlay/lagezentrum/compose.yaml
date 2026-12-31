@@ -37,6 +37,9 @@ services:
       # System status strip: who may report agent states, and which hosts are probed.
       LZ_INGEST_TOKEN: "${LZ_INGEST_TOKEN:-}"
       LZ_SERVERS: "${LZ_SERVERS:-10:192.0.2.10:ALPHA,11:192.0.2.11:BRAVO,12:192.0.2.12:CHARLIE,13:192.0.2.13:DELTA}"
+      # Optional: a feed for the field "REGION" on LZ 02 and the name shown with its headlines.
+      LZ_REGIONAL_FEED: "${LZ_REGIONAL_FEED:-}"
+      LZ_REGIONAL_NAME: "${LZ_REGIONAL_NAME:-REGIONAL}"
     depends_on:
       redis-rest:
         condition: service_healthy

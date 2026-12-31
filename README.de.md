@@ -21,13 +21,13 @@ Alle Bilder in diesem Repository zeigen **erfundene Beispieldaten** (`demo/`): O
 
 - **World Monitor** liefert Nachrichtenauszug, Länderindex, Erdbeben, Naturereignisse, Flüge und Kurse. Die Wand nutzt nur Quellen ohne Schlüssel und ohne Konto.
 - **`overlay/`** ist, was dieses Projekt hinzufügt: die Oberfläche (`src/wall`, reines TypeScript und CSS), ihre API (`api/wall`), die gemeinsamen Typen, Tests und der Docker-Stapel (`lagezentrum/`).
-- **`patches/worldmonitor.patch`** ist, was es an World Monitor ändert: zwei Schriftpakete und ein Schalter, der den Relay davon abhält, Nachrichtenauszüge in sechzig Sprachen aufzuwärmen, die niemand liest.
+- **`patches/worldmonitor.patch`** ist, was es an World Monitor ändert: zwei Schriftpakete und zwei Dinge im Relay. Ein Schalter hält ihn davon ab, Nachrichtenauszüge in sechzig Sprachen aufzuwärmen, die niemand liest, und seine Aufwärm-Abrufe gehen an die eigene API statt an die Cloud von World Monitor.
 - **Ein Melder** ist deine Sache: ein kleiner Dienst bei dir, der dein Haus kennt und alle zwei Minuten meldet, was er weiß ([docs/REPORTER.md](docs/REPORTER.md)). Der Melder des Autors ist nicht enthalten.
 - **Die Fernseher** brauchen nur einen Browser, der eine Adresse bildschirmfüllend öffnet.
 
 ## Schnellstart
 
-Nötig: Git, Node.js ab 22, für den ganzen Stapel Docker.
+Nötig: Git, Bash, Node.js 24 mit seinem npm 11 (die Version, die World Monitor festlegt; das npm 10 von Node.js 22 lehnt die Paketsperre ab), für den ganzen Stapel Docker mit Compose.
 
 ```bash
 git clone https://github.com/The-Geek-Freaks/lagezentrum-wall.git
@@ -43,11 +43,13 @@ Der echte Stapel:
 
 ```bash
 scripts/assemble.sh
-cp .env.example .env                     # vier Geheimnisse eintragen, siehe Kommentare in der Datei
+cp .env.example .env                     # fünf Geheimnisse eintragen, siehe Kommentare in der Datei
 docker compose up -d --build
 ```
 
 LZ 01 und LZ 02 laufen sofort. LZ 03 füllt sich, sobald ein Melder meldet.
+
+Der Stapel startet schon mit vier der fünf Geheimnisse, und die Schirme füllen sich. Ohne das fünfte, `WORLDMONITOR_RELAY_KEY`, weist die App die Aufwärm-Abrufe des Relays ab (HTTP 401); dann hält nichts den Nachrichtenauszug und den Länderindex zwischen den Abrufen der Schirme warm.
 
 ## Einstellungen in der Adresse
 

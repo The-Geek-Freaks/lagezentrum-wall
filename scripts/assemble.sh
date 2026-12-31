@@ -28,7 +28,7 @@ fi
 
 cp -R overlay/. source.new/
 # The patch touches three files of World Monitor: two dependencies (the wall's typefaces), their lock entries,
-# and the switch that limits the relay's news warm-up.
+# and the relay (the switch that limits its news warm-up; its warm-up calls go to this stack's own API).
 (cd source.new && git init -q . && git apply --whitespace=nowarn ../patches/worldmonitor.patch && rm -rf .git)
 
 rm -rf source
